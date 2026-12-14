@@ -1,0 +1,171 @@
+// Building blocks shared by all pages: a scrollable page frame, a titled demo
+// card and a few small helpers.
+
+import { Palette, ScrollView } from "std-widgets.slint";
+
+export global Theme {
+    out property <length> gap: 12px;
+    out property <length> radius: 8px;
+    out property <color> accent: #3b82f6;
+    out property <color> accent-2: #8b5cf6;
+    out property <color> warm: #f59e0b;
+    out property <color> good: #22c55e;
+    out property <color> bad: #ef4444;
+    out property <brush> card: Palette.alternate-background;
+    out property <brush> hairline: Palette.border;
+    out property <brush> muted: Palette.foreground.with-alpha(0.65);
+}
+
+component PageHeader inherits VerticalLayout {
+    in property <string> title;
+    in property <string> summary;
+
+    spacing: 4px;
+    Text {
+        text: root.title;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    Text {
+        text: root.summary;
+        color: Theme.muted;
+        wrap: word-wrap;
+    }
+}
+
+// A page: header with title and summary, scrollable column of content below.
+export component Page {
+    in property <string> title;
+    in property <string> summary;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Theme.gap;
+        PageHeader {
+            title: root.title;
+            summary: root.summary;
+        }
+
+        ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: Theme.gap;
+                padding-right: 14px;
+                @children
+            }
+        }
+    }
+}
+
+// A page whose content fills the remaining area itself (list views, the OpenGL page).
+export component FixedPage {
+    in property <string> title;
+    in property <string> summary;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: Theme.gap;
+        PageHeader {
+            title: root.title;
+            summary: root.summary;
+        }
+
+        @children
+    }
+}
+
+// A titled card showing one feature. `feature` names the Slint API being shown.
+export component Demo inherits Rectangle {
+    in property <string> title;
+    in property <string> feature;
+
+    background: Theme.card;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.hairline;
+    // A card is as tall as its content; cards that should grow say so.
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: root.title;
+                font-size: 14px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.feature;
+                font-family: "monospace";
+                font-size: 11px;
+                color: Theme.muted;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        @children
+    }
+}
+
+// Small rounded label, used for values and tags.
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <brush> tint: Theme.accent;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+// "name   value" line.
+export component Row inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+    Text {
+        text: root.name;
+        color: Theme.muted;
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+// Coloured block used by the layout and shape demos.
+export component Block inherits Rectangle {
+    in property <string> label;
+
+    background: Theme.accent;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}

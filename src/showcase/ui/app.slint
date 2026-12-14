@@ -1,0 +1,351 @@
+// The application window: menu bar, navigation and the page area.
+//
+// Everything C++ needs is exported from this file: the window itself, the
+// additional top-level components and the globals the controllers talk to.
+
+import { Palette, Button, VerticalBox } from "std-widgets.slint";
+import { Theme } from "common/kit.slint";
+import { HomePage, PageInfo } from "pages/home.slint";
+import { LanguagePage, Counter, Player, Mood } from "pages/language.slint";
+import { ShapesPage } from "pages/shapes.slint";
+import { TextPage } from "pages/text.slint";
+import { GraphicsPage } from "pages/graphics.slint";
+import { LayoutsPage } from "pages/layouts.slint";
+import { WidgetsPage } from "pages/widgets.slint";
+import { ViewsPage } from "pages/views.slint";
+import { InputPage, DragDrop } from "pages/input.slint";
+import { AnimationsPage } from "pages/animations.slint";
+import { ModelsPage, TodoStore, TableStore, TodoItem } from "pages/models.slint";
+import { WindowsPage, WindowState, WindowControl, ToolWindow, FramelessWindow, ConfirmDialog, TrayIcon } from "pages/windows.slint";
+import { NativePage, Native, WorkState, FractalView, BuildInfo } from "pages/native.slint";
+import { OpenGLPage, GlScene } from "pages/opengl.slint";
+import { PlaygroundPage, Playground } from "pages/playground.slint";
+import { I18nPage, I18n } from "pages/i18n.slint";
+
+export {
+    Counter, Player, Mood, DragDrop, TodoStore, TableStore, TodoItem, WindowState, WindowControl,
+    ToolWindow, FramelessWindow, ConfirmDialog, TrayIcon, Native, WorkState, FractalView, BuildInfo,
+    GlScene, Playground, I18n
+}
+
+component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback activated();
+
+    height: 30px;
+    border-radius: 6px;
+    background: root.selected ? Palette.accent-background : area.has-hover ? Palette.foreground.with-alpha(0.08) : transparent;
+    accessible-role: list-item;
+    accessible-label: root.text;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        root.activated();
+    }
+
+    Text {
+        x: 12px;
+        width: parent.width - 24px;
+        text: root.text;
+        color: root.selected ? Palette.accent-foreground : Palette.foreground;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    area := TouchArea {
+        clicked => {
+            root.activated();
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    // Index into `pages`; also driven from C++ (--page) and from the tests.
+    in-out property <int> current-page: 0;
+    out property <int> page-count: root.pages.length;
+    out property <string> current-title: root.pages[root.current-page].title;
+    // The OpenGL underlay only draws while its page is shown.
+    out property <bool> opengl-page-visible: root.current-page == 13;
+    callback quit();
+
+    property <[PageInfo]> pages: [
+        { title: "Home", topics: "Overview and build information" },
+        { title: "Language", topics: "Properties, bindings, expressions, structs, enums, arrays, functions, callbacks, globals" },
+        { title: "Shapes and effects", topics: "Rectangle, gradients, shadows, backdrop blur, clip, opacity, transforms" },
+        { title: "Text", topics: "Text, StyledText and markdown, fonts, TextInput" },
+        { title: "Images and paths", topics: "Image fit, tiling, nine-slice, SVG, animated images, Path" },
+        { title: "Layouts", topics: "Horizontal, vertical, grid and flexbox layouts, stretch and constraints" },
+        { title: "Widgets", topics: "Buttons, toggles, sliders, text entry, pickers, Palette, Tooltip" },
+        { title: "Views", topics: "TabWidget, ScrollView, Flickable, ListView, StandardTableView" },
+        { title: "Input", topics: "TouchArea, FocusScope, KeyBinding, gestures, cursors, drag and drop" },
+        { title: "Animations and states", topics: "animate, easing and spring, states, transitions, Timer" },
+        { title: "Models", topics: "C++ VectorModel, FilterModel, SortModel, MapModel, custom models" },
+        { title: "Windows and menus", topics: "Window state, extra windows, Dialog, PopupWindow, context menus, tray icon" },
+        { title: "C++ integration", topics: "Threads, timers, pixel buffers, images, colours, styled text, keys" },
+        { title: "OpenGL underlay", topics: "Rendering notifier with glad-loaded OpenGL under the Slint scene" },
+        { title: "Run-time playground", topics: "Compile .slint source at run time with the interpreter" },
+        { title: "Translations and accessibility", topics: "@tr with bundled translations, accessible-* properties, focus" },
+    ];
+
+    public function go-to(index: int) {
+        root.current-page = Math.clamp(index, 0, root.pages.length - 1);
+    }
+
+    title: "Slint Showcase — " + root.current-title + (WindowState.title-suffix.is-empty ? "" : " — " + WindowState.title-suffix);
+    icon: @image-url("icons/logo.svg");
+    preferred-width: 1180px;
+    preferred-height: 800px;
+    min-width: 900px;
+    min-height: 600px;
+    always-on-top <=> WindowState.always-on-top;
+    full-screen <=> WindowState.full-screen;
+    maximized <=> WindowState.maximized;
+    minimized <=> WindowState.minimized;
+
+    // A native menu bar where the platform has one, drawn by Slint elsewhere.
+    MenuBar {
+        Menu {
+            title: "File";
+            MenuItem {
+                title: "Home";
+                shortcut: @keys(Control + H);
+                activated => {
+                    root.go-to(0);
+                }
+            }
+
+            MenuSeparator { }
+
+            MenuItem {
+                title: "Quit";
+                shortcut: @keys(Control + Q);
+                // Placed in the application menu on macOS.
+                role: MenuItemRole.quit;
+                activated => {
+                    root.quit();
+                }
+            }
+        }
+
+        Menu {
+            title: "View";
+            MenuItem {
+                title: "Next page";
+                shortcut: @keys(Control + PageDown);
+                enabled: root.current-page < root.pages.length - 1;
+                activated => {
+                    root.go-to(root.current-page + 1);
+                }
+            }
+
+            MenuItem {
+                title: "Previous page";
+                shortcut: @keys(Control + PageUp);
+                enabled: root.current-page > 0;
+                activated => {
+                    root.go-to(root.current-page - 1);
+                }
+            }
+
+            MenuSeparator { }
+
+            MenuItem {
+                title: "Dark colour scheme";
+                shortcut: @keys(Control + D);
+                checkable: true;
+                checked: Palette.color-scheme == ColorScheme.dark;
+                activated => {
+                    Palette.color-scheme = Palette.color-scheme == ColorScheme.dark ? ColorScheme.light : ColorScheme.dark;
+                }
+            }
+
+            Menu {
+                title: "Go to";
+                for page[index] in root.pages: MenuItem {
+                    title: page.title;
+                    activated => {
+                        root.go-to(index);
+                    }
+                }
+            }
+        }
+
+        Menu {
+            title: "Help";
+            MenuItem {
+                title: "About";
+                role: MenuItemRole.about;
+                activated => {
+                    about.show();
+                }
+            }
+        }
+    }
+
+    HorizontalLayout {
+        // Navigation
+        Rectangle {
+            width: 220px;
+            background: Palette.alternate-background;
+            VerticalLayout {
+                padding: 10px;
+                spacing: 2px;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 8px;
+                    padding-bottom: 8px;
+                    Image {
+                        width: 28px;
+                        height: 28px;
+                        source: @image-url("icons/logo.svg");
+                    }
+
+                    Text {
+                        text: "Slint Showcase";
+                        font-size: 15px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                for page[index] in root.pages: NavItem {
+                    text: page.title;
+                    selected: index == root.current-page;
+                    activated => {
+                        root.go-to(index);
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: 1px;
+            background: Palette.border;
+        }
+
+        // Pages are created when they are shown and destroyed when left.
+        // Each one fills this area, whatever its own preferred size is.
+        Rectangle {
+            horizontal-stretch: 1;
+            if root.current-page == 0: HomePage {
+                width: parent.width;
+                height: parent.height;
+                pages: [
+                    root.pages[1], root.pages[2], root.pages[3], root.pages[4], root.pages[5],
+                    root.pages[6], root.pages[7], root.pages[8], root.pages[9], root.pages[10],
+                    root.pages[11], root.pages[12], root.pages[13], root.pages[14], root.pages[15],
+                ];
+                open-page(index) => {
+                    root.go-to(index);
+                }
+            }
+            if root.current-page == 1: LanguagePage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 2: ShapesPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 3: TextPage {
+                width: parent.width;
+                height: parent.height;
+                open-url(url) => {
+                    Platform.open-url(url);
+                }
+            }
+            if root.current-page == 4: GraphicsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 5: LayoutsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 6: WidgetsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 7: ViewsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 8: InputPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 9: AnimationsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 10: ModelsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 11: WindowsPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 12: NativePage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 13: OpenGLPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 14: PlaygroundPage {
+                width: parent.width;
+                height: parent.height;
+            }
+            if root.current-page == 15: I18nPage {
+                width: parent.width;
+                height: parent.height;
+            }
+        }
+    }
+
+    about := PopupWindow {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        width: 360px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Palette.background;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Palette.border;
+            drop-shadow-blur: 24px;
+            drop-shadow-color: #00000070;
+            VerticalBox {
+                Image {
+                    height: 56px;
+                    source: @image-url("icons/logo.svg");
+                    image-fit: contain;
+                }
+
+                Text {
+                    text: "Slint Showcase";
+                    font-size: 18px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: "Slint \{Native.build.slint-version} · \{Native.build.compiler}\n\{Native.build.backend}";
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                    color: Theme.muted;
+                }
+
+                Button {
+                    text: "Close";
+                    clicked => {
+                        about.close();
+                    }
+                }
+            }
+        }
+    }
+}

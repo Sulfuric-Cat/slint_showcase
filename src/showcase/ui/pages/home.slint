@@ -1,0 +1,133 @@
+// Landing page: what the showcase is, where it runs and what each page covers.
+
+import { Button, AboutSlint, HorizontalBox, Palette } from "std-widgets.slint";
+import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
+import { Native } from "native.slint";
+
+export struct PageInfo {
+    title: string,
+    topics: string,
+}
+
+component PageCard inherits Rectangle {
+    in property <PageInfo> info;
+    callback open();
+
+    width: 250px;
+    height: 78px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: area.has-hover ? Theme.accent : Theme.hairline;
+    background: area.has-hover ? Theme.accent.with-alpha(0.12) : Theme.card;
+    accessible-role: button;
+    accessible-label: root.info.title;
+    accessible-action-default => {
+        root.open();
+    }
+    animate background { duration: 150ms; }
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 4px;
+        Text {
+            text: root.info.title;
+            font-weight: 600;
+        }
+
+        Text {
+            text: root.info.topics;
+            font-size: 11px;
+            color: Theme.muted;
+            wrap: word-wrap;
+            max-lines: 3;
+            overflow: elide;
+        }
+    }
+
+    area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.open();
+        }
+    }
+}
+
+export component HomePage inherits Page {
+    in property <[PageInfo]> pages;
+    callback open-page(index: int);
+
+    title: "Slint showcase";
+    summary: "A tour of Slint \{Native.build.slint-version} written in C++: every page demonstrates one area of the toolkit and names the API it uses.";
+
+    HorizontalLayout {
+        spacing: Theme.gap;
+        Demo {
+            title: "This build";
+            feature: "Platform.os, Platform.style-name";
+            horizontal-stretch: 1;
+            Row {
+                name: "Operating system";
+                value: Platform.os == OperatingSystemType.linux ? "Linux" : Platform.os == OperatingSystemType.windows ? "Windows" : Platform.os == OperatingSystemType.macos ? "macOS" : Platform.os == OperatingSystemType.android ? "Android" : Platform.os == OperatingSystemType.ios ? "iOS" : "other";
+            }
+
+            Row {
+                name: "Widget style";
+                value: Platform.style-name;
+            }
+
+            Row {
+                name: "Backend";
+                value: Native.build.backend;
+            }
+
+            Row {
+                name: "C++ compiler";
+                value: Native.build.compiler;
+            }
+
+            HorizontalBox {
+                alignment: start;
+                padding: 0px;
+                Button {
+                    text: "slint.dev";
+                    clicked => {
+                        // Opens the URL with the system's default handler.
+                        Platform.open-url("https://slint.dev");
+                    }
+                }
+
+                Button {
+                    text: "Documentation";
+                    clicked => {
+                        Platform.open-url("https://docs.slint.dev");
+                    }
+                }
+            }
+        }
+
+        Image {
+            width: 120px;
+            source: @image-url("icons/logo.svg");
+            image-fit: contain;
+        }
+
+        AboutSlint {
+            width: 170px;
+        }
+    }
+
+    Demo {
+        title: "Pages";
+        feature: "FlexboxLayout of cards — resize the window to see them wrap";
+        FlexboxLayout {
+            spacing: 10px;
+            for info[index] in root.pages: PageCard {
+                info: info;
+                open => {
+                    // The first entry is this page.
+                    root.open-page(index + 1);
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+# Build trees (Pitchfork: build/ is never committed)
+/build/
+
+# Editor and tool state
+.vs/
+.vscode/
+.idea/
+CMakeUserPresets.json
+compile_commands.json

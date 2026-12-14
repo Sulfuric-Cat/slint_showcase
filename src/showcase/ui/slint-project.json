@@ -1,0 +1,8 @@
+{
+    // The Slint release whose language behaviour this UI is written for.
+    "edition": "1.19",
+    // Entry point: `slint_target_sources(<target> src/showcase/ui)` compiles this file
+    // and generates `app.h`.
+    "main": "app.slint",
+    "include-paths": [".", "../../../data"]
+}

@@ -1,0 +1,43 @@
+# German translation of the Slint showcase.
+# The message context (msgctxt) of a @tr() string is the name of the component
+# that contains it, unless the string names its own context with "ctx" => "…".
+msgid ""
+msgstr ""
+"Project-Id-Version: slint-showcase 0.1.0\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/showcase/ui/pages/i18n.slint
+msgctxt "I18nPage"
+msgid "Welcome to the Slint showcase"
+msgstr "Willkommen in der Slint-Vorführung"
+
+#: src/showcase/ui/pages/i18n.slint
+msgctxt "I18nPage"
+msgid "Hello, {}!"
+msgstr "Hallo, {}!"
+
+#: src/showcase/ui/pages/i18n.slint
+msgctxt "I18nPage"
+msgid "{n} file selected"
+msgid_plural "{n} files selected"
+msgstr[0] "{n} Datei ausgewählt"
+msgstr[1] "{n} Dateien ausgewählt"
+
+#: src/showcase/ui/pages/i18n.slint
+msgctxt "Menu"
+msgid "Open"
+msgstr "Öffnen"
+
+#: src/showcase/ui/pages/i18n.slint
+msgctxt "Shop sign"
+msgid "Open"
+msgstr "Geöffnet"
+
+#: src/showcase/ui/pages/i18n.slint
+msgctxt "I18nPage"
+msgid "{0} of {1} done"
+msgstr "{0} von {1} erledigt"

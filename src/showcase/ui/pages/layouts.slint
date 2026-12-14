@@ -1,0 +1,295 @@
+// Layouts: HorizontalLayout, VerticalLayout, GridLayout, FlexboxLayout and the
+// sizing properties that drive them.
+
+import { Slider, CheckBox, Switch, ComboBox, Button, HorizontalBox, VerticalBox, GridBox, GroupBox } from "std-widgets.slint";
+import { Page, Demo, Block, Row as InfoRow, Theme } from "../common/kit.slint";
+
+component Stage inherits Rectangle {
+    border-width: 1px;
+    border-color: Theme.hairline;
+    border-radius: 4px;
+    background: Theme.accent.with-alpha(0.06);
+}
+
+export component LayoutsPage inherits Page {
+    title: "Layouts";
+    summary: "Box, grid and flexbox layouts; alignment, spacing, padding, stretch factors, size constraints and layout order.";
+
+    Demo {
+        title: "HorizontalLayout / VerticalLayout";
+        feature: "alignment, spacing, padding, cross-axis-alignment";
+        HorizontalLayout {
+            spacing: 12px;
+            main-align := ComboBox {
+                model: ["stretch", "start", "center", "end", "space-between", "space-around", "space-evenly"];
+                current-index: 4;
+            }
+
+            cross-align := ComboBox {
+                model: ["stretch", "start", "center", "end"];
+                current-index: 2;
+            }
+
+            gap := Slider {
+                minimum: 0;
+                maximum: 30;
+                value: 6;
+            }
+        }
+
+        Stage {
+            height: 80px;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: gap.value * 1px;
+                alignment: main-align.current-index == 0 ? stretch : main-align.current-index == 1 ? start : main-align.current-index == 2 ? center : main-align.current-index == 3 ? end : main-align.current-index == 4 ? space-between : main-align.current-index == 5 ? space-around : space-evenly;
+                cross-axis-alignment: cross-align.current-index == 0 ? stretch : cross-align.current-index == 1 ? start : cross-align.current-index == 2 ? center : end;
+                Block {
+                    label: "A";
+                    min-width: 50px;
+                }
+
+                Block {
+                    label: "B";
+                    min-width: 80px;
+                    min-height: 44px;
+                    background: Theme.accent-2;
+                }
+
+                Block {
+                    label: "self: end";
+                    min-width: 70px;
+                    min-height: 30px;
+                    background: Theme.warm;
+                    // Overrides the layout's cross-axis-alignment for this child.
+                    cross-axis-self-alignment: end;
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "Stretch factors and size constraints";
+        feature: "horizontal-stretch, min- / max- / preferred-width, percentages";
+        stretch-factor := Slider {
+            minimum: 0;
+            maximum: 5;
+            value: 2;
+        }
+
+        Stage {
+            height: 56px;
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                Block {
+                    label: "stretch 1";
+                    horizontal-stretch: 1;
+                }
+
+                Block {
+                    label: "stretch \{Math.round(stretch-factor.value * 10) / 10}";
+                    horizontal-stretch: stretch-factor.value;
+                    background: Theme.accent-2;
+                }
+
+                Block {
+                    label: "max 90px";
+                    horizontal-stretch: 1;
+                    max-width: 90px;
+                    background: Theme.warm;
+                }
+
+                Block {
+                    label: "width: 20%";
+                    width: 20%;
+                    background: Theme.good;
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "GridLayout";
+        feature: "Row, row / col, rowspan / colspan, spacing-horizontal / -vertical";
+        Stage {
+            GridLayout {
+                padding: 8px;
+                spacing-horizontal: 6px;
+                spacing-vertical: 6px;
+                Row {
+                    Block {
+                        label: "Row 0";
+                    }
+
+                    Block {
+                        label: "colspan: 2";
+                        colspan: 2;
+                        background: Theme.accent-2;
+                    }
+                }
+
+                Row {
+                    Block {
+                        label: "rowspan: 2";
+                        rowspan: 2;
+                        min-height: 60px;
+                        background: Theme.warm;
+                    }
+
+                    Block {
+                        label: "Row 1";
+                    }
+
+                    Block {
+                        label: "Row 1";
+                    }
+                }
+
+                // Cells can also be placed explicitly.
+                Block {
+                    label: "row: 2, col: 2";
+                    row: 2;
+                    col: 2;
+                    background: Theme.good;
+                }
+
+                Block {
+                    label: "row: 2, col: 1";
+                    row: 2;
+                    col: 1;
+                    background: Theme.bad;
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "FlexboxLayout";
+        feature: "flex-direction, flex-wrap, alignment, cross-axis-line-alignment, layout-order";
+        HorizontalLayout {
+            spacing: 12px;
+            direction := ComboBox {
+                model: ["row", "row-reverse", "column", "column-reverse"];
+                current-index: 0;
+            }
+
+            wrap-mode := ComboBox {
+                model: ["wrap", "no-wrap", "wrap-reverse"];
+                current-index: 0;
+            }
+
+            reorder := Switch {
+                text: "layout-order: move #1 last";
+            }
+
+            flex-width := Slider {
+                minimum: 160;
+                maximum: 640;
+                value: 380;
+            }
+        }
+
+        HorizontalLayout {
+            alignment: start;
+            Stage {
+                width: flex-width.value * 1px;
+                height: 150px;
+                // Children wrap onto the next line when they do not fit.
+                FlexboxLayout {
+                    padding: 8px;
+                    spacing: 6px;
+                    flex-direction: direction.current-index == 0 ? row : direction.current-index == 1 ? row-reverse : direction.current-index == 2 ? column : column-reverse;
+                    flex-wrap: wrap-mode.current-index == 0 ? wrap : wrap-mode.current-index == 1 ? no-wrap : wrap-reverse;
+                    cross-axis-alignment: start;
+                    for i in 9: Block {
+                        label: "#\{i + 1}";
+                        width: 44px + Math.mod(i, 3) * 18px;
+                        height: 30px;
+                        background: i == 0 ? Theme.bad : Math.mod(i, 2) == 0 ? Theme.accent : Theme.accent-2;
+                        // Lower values come first; equal values keep declaration order.
+                        layout-order: i == 0 && reorder.checked ? 1 : 0;
+                    }
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "Repeaters and conditions in layouts";
+        feature: "for / if inside layouts take part in the layout";
+        HorizontalLayout {
+            spacing: 12px;
+            count := Slider {
+                minimum: 0;
+                maximum: 12;
+                value: 5;
+            }
+
+            extra := CheckBox {
+                text: "if: show extra cell";
+                checked: true;
+            }
+        }
+
+        Stage {
+            HorizontalLayout {
+                padding: 8px;
+                spacing: 6px;
+                for i in Math.round(count.value): Block {
+                    label: i;
+                }
+                if extra.checked: Block {
+                    label: "if";
+                    background: Theme.warm;
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "Widget layouts";
+        feature: "HorizontalBox, VerticalBox, GridBox, GroupBox — layouts with the style's spacing and padding";
+        HorizontalBox {
+            GroupBox {
+                title: "VerticalBox";
+                VerticalBox {
+                    Button {
+                        text: "One";
+                    }
+
+                    Button {
+                        text: "Two";
+                    }
+                }
+            }
+
+            GroupBox {
+                title: "GridBox";
+                GridBox {
+                    Row {
+                        Text {
+                            text: "Name";
+                            vertical-alignment: center;
+                        }
+
+                        Button {
+                            text: "Browse…";
+                        }
+                    }
+
+                    Row {
+                        Text {
+                            text: "Mode";
+                            vertical-alignment: center;
+                        }
+
+                        Button {
+                            text: "Change…";
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

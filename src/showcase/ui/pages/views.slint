@@ -1,0 +1,287 @@
+// Container and item views: TabWidget, ScrollView, Flickable, ListView,
+// StandardListView and StandardTableView.
+
+import {
+    Button, TabWidget, ScrollView, ListView, StandardListView, StandardTableView, GroupBox,
+    SpinBox, CheckBox, HorizontalBox, VerticalBox, Palette
+} from "std-widgets.slint";
+import { Page, Demo, Row, Chip, Block, Theme } from "../common/kit.slint";
+
+export component ViewsPage inherits Page {
+    title: "Views";
+    summary: "TabWidget, ScrollView and Flickable (scroll-to, ensure-visible), the virtualised ListView, StandardListView and StandardTableView.";
+
+    property <string> table-event: "click a row or a column header";
+
+    Demo {
+        title: "TabWidget";
+        feature: "TabWidget, Tab, current-index, orientation";
+        tabs := TabWidget {
+            height: 130px;
+            Tab {
+                title: "First";
+                VerticalBox {
+                    Text {
+                        text: "Each Tab holds arbitrary content.";
+                    }
+
+                    Button {
+                        text: "Go to the third tab";
+                        clicked => {
+                            tabs.current-index = 2;
+                        }
+                    }
+                }
+            }
+
+            Tab {
+                title: "Second";
+                Rectangle {
+                    background: Theme.accent.with-alpha(0.2);
+                    Text {
+                        text: "current-index: \{tabs.current-index}";
+                    }
+                }
+            }
+
+            Tab {
+                title: "Third";
+                Rectangle {
+                    background: Theme.accent-2.with-alpha(0.2);
+                    Text {
+                        text: "Tabs can also be laid out vertically with orientation: vertical.";
+                    }
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "ScrollView and Flickable";
+        feature: "content-width / -height, content-x / -y, scroll-to(), ensure-visible()";
+        HorizontalBox {
+            padding: 0px;
+            scroll := ScrollView {
+                height: 150px;
+                content-width: 900px;
+                content-height: 500px;
+                Rectangle {
+                    width: 900px;
+                    height: 500px;
+                    background: @linear-gradient(135deg, #3b82f640, #8b5cf640, #ec489940);
+                    for i in 12: Text {
+                        x: 20px + Math.mod(i, 4) * 220px;
+                        y: 20px + Math.floor(i / 4) * 160px;
+                        text: "cell \{i}";
+                    }
+                    target := Block {
+                        x: 760px;
+                        y: 420px;
+                        width: 110px;
+                        height: 50px;
+                        label: "far corner";
+                        background: Theme.bad;
+                    }
+                }
+            }
+
+            // A Flickable is the bare scrolling element without scroll bars.
+            flick := Flickable {
+                height: 150px;
+                width: 180px;
+                content-height: 400px;
+                VerticalLayout {
+                    spacing: 4px;
+                    for i in 12: Block {
+                        label: "flick \{i}";
+                        height: 28px;
+                        background: Theme.accent.with-alpha(0.4 + Math.mod(i, 3) * 0.2);
+                    }
+                }
+            }
+        }
+
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            Button {
+                text: "ensure-visible(smooth)";
+                clicked => {
+                    // Scrolls every enclosing Flickable so that the element shows.
+                    target.ensure-visible(ScrollBehavior.smooth);
+                }
+            }
+
+            Button {
+                text: "flick.scroll-to(0, 250)";
+                clicked => {
+                    flick.scroll-to({ x: 0px, y: 250px }, ScrollBehavior.smooth);
+                }
+            }
+
+            Button {
+                text: "Back to start";
+                clicked => {
+                    scroll.content-x = 0px;
+                    scroll.content-y = 0px;
+                    flick.scroll-to({ x: 0px, y: 0px }, ScrollBehavior.instant);
+                }
+            }
+
+            Chip {
+                text: "content-x \{Math.round(-scroll.content-x / 1px)}, content-y \{Math.round(-scroll.content-y / 1px)}";
+            }
+        }
+    }
+
+    Demo {
+        title: "ListView";
+        feature: "ListView with for — only the visible rows are instantiated; ensure-row-visible()";
+        HorizontalBox {
+            padding: 0px;
+            alignment: start;
+            row-number := SpinBox {
+                minimum: 0;
+                maximum: 99999;
+                step-size: 1000;
+                value: 50000;
+            }
+
+            Button {
+                text: "ensure-row-visible()";
+                clicked => {
+                    big-list.ensure-row-visible(row-number.value, ScrollBehavior.smooth);
+                }
+            }
+
+            Text {
+                text: "100 000 rows";
+                vertical-alignment: center;
+                color: Theme.muted;
+            }
+        }
+
+        big-list := ListView {
+            height: 150px;
+            for i in 100000: Rectangle {
+                height: 26px;
+                background: Math.mod(i, 2) == 0 ? transparent : Palette.alternate-background;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    spacing: 8px;
+                    Text {
+                        text: "Row \{i}";
+                        vertical-alignment: center;
+                        min-width: 90px;
+                    }
+
+                    Rectangle {
+                        y: 6px;
+                        height: 14px;
+                        width: Math.mod(i * 37, 300) * 1px + 10px;
+                        border-radius: 3px;
+                        background: hsv(Math.mod(i * 11, 360), 0.6, 0.85);
+                    }
+
+                    Rectangle { }
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "StandardListView";
+        feature: "StandardListView, current-item, set-current-item(), current-item-changed";
+        HorizontalBox {
+            padding: 0px;
+            std-list := StandardListView {
+                height: 130px;
+                model: [
+                    { text: "Winit" },
+                    { text: "Qt" },
+                    { text: "LinuxKMS" },
+                    { text: "Android" },
+                    { text: "iOS" },
+                    { text: "Custom platform (see the GLFW page)" },
+                ];
+                current-item: 0;
+            }
+
+            VerticalBox {
+                padding: 0px;
+                alignment: start;
+                Chip {
+                    text: "current-item: \{std-list.current-item}";
+                }
+
+                Button {
+                    text: "set-current-item(3)";
+                    clicked => {
+                        std-list.set-current-item(3);
+                    }
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "StandardTableView";
+        feature: "columns, rows, current-row, row-pointer-event (sorting from C++ is on the Models page)";
+        StandardTableView {
+            height: 150px;
+            columns: [
+                { title: "Renderer", min-width: 110px },
+                { title: "Technique", horizontal-stretch: 1 },
+                { title: "GPU" },
+            ];
+            rows: [
+                [{ text: "FemtoVG" }, { text: "OpenGL ES 2.0 / WGPU" }, { text: "yes" }],
+                [{ text: "Skia" }, { text: "OpenGL, Vulkan, Metal, Direct3D, software" }, { text: "optional" }],
+                [{ text: "Software" }, { text: "CPU, line by line or into a buffer" }, { text: "no" }],
+                [{ text: "Vello" }, { text: "WGPU compute (experimental)" }, { text: "yes" }],
+                [{ text: "Qt" }, { text: "QPainter via the Qt backend" }, { text: "optional" }],
+            ];
+            current-row-changed(row) => {
+                root.table-event = "current-row-changed(\{row})";
+            }
+            row-pointer-event(row, event, position) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
+                    root.table-event = "right click on row \{row}";
+                }
+            }
+        }
+
+        Row {
+            name: "last event";
+            value: root.table-event;
+        }
+    }
+
+    Demo {
+        title: "GroupBox";
+        feature: "GroupBox { title, enabled }";
+        HorizontalBox {
+            padding: 0px;
+            enable-group := CheckBox {
+                text: "enabled";
+                checked: true;
+            }
+
+            GroupBox {
+                title: "Options";
+                enabled: enable-group.checked;
+                VerticalBox {
+                    CheckBox {
+                        text: "First option";
+                        enabled: enable-group.checked;
+                    }
+
+                    CheckBox {
+                        text: "Second option";
+                        enabled: enable-group.checked;
+                    }
+                }
+            }
+        }
+    }
+}

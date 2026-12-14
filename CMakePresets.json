@@ -1,0 +1,96 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "SHOWCASE_BUILD_TESTS": "ON"
+            }
+        },
+        {
+            "name": "release",
+            "displayName": "Ninja, Release",
+            "description": "Single-configuration Ninja build with the default compiler (Linux, macOS, or a Visual Studio developer prompt).",
+            "inherits": "base",
+            "generator": "Ninja",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+        },
+        {
+            "name": "debug",
+            "displayName": "Ninja, Debug",
+            "inherits": "base",
+            "generator": "Ninja",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "linux-clang",
+            "displayName": "Linux, Clang, Release",
+            "inherits": "release",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "windows-clang-cl",
+            "displayName": "Windows, Visual Studio 2026, ClangCL toolset",
+            "description": "Generates a Visual Studio 2026 solution that compiles with clang-cl. Needs the \"C++ Clang tools for Windows\" component and CMake 4.2 or newer.",
+            "inherits": "base",
+            "generator": "Visual Studio 18 2026",
+            "architecture": "x64",
+            "toolset": "ClangCL",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+        },
+        {
+            "name": "windows-clang-cl-ninja",
+            "displayName": "Windows, Ninja, clang-cl, Release",
+            "description": "Run from a Visual Studio 2026 x64 developer prompt, which puts clang-cl, the linker and the Windows SDK on the path.",
+            "inherits": "release",
+            "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang-cl",
+                "CMAKE_CXX_COMPILER": "clang-cl"
+            }
+        }
+    ],
+    "buildPresets": [
+        { "name": "release", "configurePreset": "release" },
+        { "name": "debug", "configurePreset": "debug" },
+        { "name": "linux-clang", "configurePreset": "linux-clang" },
+        { "name": "windows-clang-cl", "configurePreset": "windows-clang-cl", "configuration": "Release" },
+        { "name": "windows-clang-cl-debug", "configurePreset": "windows-clang-cl", "configuration": "Debug" },
+        { "name": "windows-clang-cl-ninja", "configurePreset": "windows-clang-cl-ninja" }
+    ],
+    "testPresets": [
+        {
+            "name": "release",
+            "configurePreset": "release",
+            "output": { "outputOnFailure": true }
+        },
+        {
+            "name": "debug",
+            "configurePreset": "debug",
+            "output": { "outputOnFailure": true }
+        },
+        {
+            "name": "linux-clang",
+            "configurePreset": "linux-clang",
+            "output": { "outputOnFailure": true }
+        },
+        {
+            "name": "windows-clang-cl",
+            "configurePreset": "windows-clang-cl",
+            "configuration": "Release",
+            "output": { "outputOnFailure": true }
+        },
+        {
+            "name": "windows-clang-cl-ninja",
+            "configurePreset": "windows-clang-cl-ninja",
+            "output": { "outputOnFailure": true }
+        }
+    ]
+}

@@ -1,0 +1,267 @@
+// Text rendering: Text, StyledText (markdown), custom fonts and the low-level
+// TextInput element.
+
+import { Slider, CheckBox, Switch, ComboBox, Button } from "std-widgets.slint";
+import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
+
+// Registers the font with the application; refer to it by its family name.
+import "fonts/JetBrainsMono-Regular.ttf";
+
+export component TextPage inherits Page {
+    title: "Text";
+    summary: "Text, StyledText with @markdown, imported fonts, font metrics and TextInput.";
+
+    in-out property <string> clicked-link: "(click a link)";
+    callback open-url(url: string);
+
+    Demo {
+        title: "Text";
+        feature: "font-size, font-weight, font-italic, letter-spacing, color, stroke";
+        HorizontalLayout {
+            spacing: 12px;
+            size := Slider {
+                minimum: 10;
+                maximum: 40;
+                value: 22;
+            }
+
+            weight := Slider {
+                minimum: 100;
+                maximum: 900;
+                value: 600;
+            }
+
+            italic := CheckBox {
+                text: "italic";
+            }
+
+            outline := CheckBox {
+                text: "stroke";
+            }
+        }
+
+        Text {
+            text: "The quick brown fox jumps over the lazy dog";
+            font-size: size.value * 1px;
+            font-weight: weight.value;
+            font-italic: italic.checked;
+            letter-spacing: 0.5px;
+            color: outline.checked ? transparent : Theme.accent;
+            stroke: outline.checked ? Theme.accent : transparent;
+            stroke-width: outline.checked ? 1.5px : 0px;
+            stroke-style: center;
+        }
+
+        Row {
+            name: "font-weight";
+            value: "\{Math.round(weight.value)} — named weights live in FontWeight: bold = \{FontWeight.bold}, light = \{FontWeight.light}";
+        }
+    }
+
+    Demo {
+        title: "Wrapping, eliding and alignment";
+        feature: "wrap, overflow, max-lines, line-height-factor, horizontal-alignment";
+        HorizontalLayout {
+            spacing: 12px;
+            box-width := Slider {
+                minimum: 120;
+                maximum: 520;
+                value: 300;
+            }
+
+            line-height := Slider {
+                minimum: 0.8;
+                maximum: 2;
+                value: 1.2;
+            }
+
+            align := ComboBox {
+                model: ["left", "center", "right"];
+                current-index: 0;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            Rectangle {
+                width: box-width.value * 1px;
+                border-width: 1px;
+                border-color: Theme.hairline;
+                VerticalLayout {
+                    padding: 6px;
+                    spacing: 6px;
+                    Text {
+                        text: "word-wrap: Slint lays out paragraphs and breaks lines between words to fit the available width.";
+                        wrap: word-wrap;
+                        line-height-factor: line-height.value;
+                        horizontal-alignment: align.current-index == 0 ? left : align.current-index == 1 ? center : right;
+                    }
+
+                    Text {
+                        text: "max-lines: 2 — this paragraph is longer than two lines, so the rest of it is cut off and ends with an ellipsis because overflow is elide.";
+                        wrap: word-wrap;
+                        max-lines: 2;
+                        overflow: elide;
+                        color: Theme.accent-2;
+                    }
+
+                    Text {
+                        text: "overflow: elide keeps a single line and adds an ellipsis";
+                        overflow: elide;
+                        color: Theme.warm;
+                    }
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "StyledText";
+        feature: "@markdown(), links, colours, selectable, link-clicked";
+        styled := StyledText {
+            text: @markdown(
+                "**Bold**, *italic*, ~~strikethrough~~, <u>underline</u> and `inline code`.\n\n"
+                "Links such as [slint.dev](https://slint.dev) call `link-clicked`. "
+                "Colours: <font color='#ef4444'>red</font>, <font color='\{Theme.good}'>interpolated</font>. "
+                "Values are interpolated and escaped: \{size.value > 20 ? "big *text*" : "small *text*"}.\n\n"
+                "1. ordered\n2. lists\n\n- and unordered\n- lists"
+            );
+            default-font-size: 13px;
+            link-color: Theme.accent;
+            // Lets the user select and copy with the mouse.
+            selectable: true;
+            link-clicked(url) => {
+                root.clicked-link = url;
+                root.open-url(url);
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                text: "select-all()";
+                clicked => {
+                    styled.select-all();
+                }
+            }
+
+            Button {
+                text: "copy()";
+                enabled: styled.has-selection;
+                clicked => {
+                    styled.copy();
+                }
+            }
+
+            Button {
+                text: "clear-selection()";
+                clicked => {
+                    styled.clear-selection();
+                }
+            }
+
+            Chip {
+                text: "last link: \{root.clicked-link}";
+            }
+        }
+    }
+
+    Demo {
+        title: "Fonts";
+        feature: "import \"font.ttf\", font-family, font-metrics";
+        mono := Text {
+            text: "fn main() { println!(\"JetBrains Mono, imported from data/fonts\"); }";
+            font-family: "JetBrains Mono";
+            font-size: 15px;
+        }
+
+        Row {
+            name: "font-metrics";
+            value: "ascent \{Math.round(mono.font-metrics.ascent / 1px)}px, descent \{Math.round(mono.font-metrics.descent / 1px)}px, x-height \{Math.round(mono.font-metrics.x-height / 1px)}px, cap-height \{Math.round(mono.font-metrics.cap-height / 1px)}px";
+        }
+
+        Text {
+            text: "Fallback fonts cover other scripts: 日本語 · Ελληνικά · Кириллица · 🙂";
+        }
+    }
+
+    Demo {
+        title: "TextInput";
+        feature: "TextInput: selection, input-type, read-only, wrap, edited / accepted";
+        HorizontalLayout {
+            spacing: 12px;
+            password := Switch {
+                text: "password";
+            }
+
+            read-only := Switch {
+                text: "read-only";
+            }
+        }
+
+        Rectangle {
+            height: 34px;
+            border-width: input.has-focus ? 2px : 1px;
+            border-color: input.has-focus ? Theme.accent : Theme.hairline;
+            border-radius: 4px;
+            input := TextInput {
+                x: 8px;
+                width: parent.width - 16px;
+                text: "A bare TextInput — style it yourself";
+                vertical-alignment: center;
+                input-type: password.checked ? InputType.password : InputType.text;
+                read-only: read-only.checked;
+                selection-background-color: Theme.accent-2;
+                selection-foreground-color: white;
+                accepted => {
+                    status.text = "accepted: \{self.text}";
+                }
+                edited => {
+                    status.text = "edited (\{self.text.character-count} characters)";
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                text: "select-all()";
+                clicked => {
+                    input.focus();
+                    input.select-all();
+                }
+            }
+
+            Button {
+                text: "copy()";
+                enabled: input.has-selection;
+                clicked => {
+                    input.copy();
+                }
+            }
+
+            Button {
+                text: "paste()";
+                clicked => {
+                    input.paste();
+                }
+            }
+
+            Button {
+                text: "undo()";
+                clicked => {
+                    input.undo();
+                }
+            }
+
+            status := Text {
+                text: "type, then press Enter";
+                color: Theme.muted;
+                vertical-alignment: center;
+            }
+        }
+    }
+}

@@ -1,0 +1,476 @@
+// Windows, popups, dialogs, menus and the system tray.
+
+import { Button, StandardButton, CheckBox, Switch, LineEdit, HorizontalBox, VerticalBox, Palette } from "std-widgets.slint";
+import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
+
+// State of the main window. app.slint binds these to the Window's own properties.
+export global WindowState {
+    in-out property <bool> always-on-top;
+    in-out property <bool> full-screen;
+    in-out property <bool> maximized;
+    in-out property <bool> minimized;
+    in-out property <string> title-suffix;
+}
+
+// Implemented in src/showcase/controllers/windows_controller.cpp.
+export global WindowControl {
+    callback open-tool-window();
+    callback open-frameless-window();
+    callback open-dialog();
+    callback set-tray-visible(visible: bool);
+    callback take-snapshot();
+    callback refresh-info();
+    callback resize-to(width: int, height: int);
+    in property <image> snapshot;
+    in property <string> info: "press Refresh";
+    in property <string> dialog-result: "(not opened yet)";
+    in property <string> tray-event: "(no tray events yet)";
+    in property <bool> tray-supported: true;
+    in property <bool> multi-window-supported: true;
+}
+
+// --- components created from C++ as separate top-level windows -----------------
+
+export component ToolWindow inherits Window {
+    in property <int> number: 1;
+    callback close-me();
+
+    title: "Tool window #\{root.number}";
+    preferred-width: 300px;
+    preferred-height: 170px;
+    always-on-top: on-top.checked;
+    VerticalBox {
+        Text {
+            text: "A second top-level window with its own component instance.";
+            wrap: word-wrap;
+        }
+
+        on-top := CheckBox {
+            text: "always-on-top";
+        }
+
+        Button {
+            text: "Close";
+            clicked => {
+                root.close-me();
+            }
+        }
+    }
+}
+
+export component FramelessWindow inherits Window {
+    callback close-me();
+
+    title: "Frameless";
+    // No native title bar or border: the window draws its own.
+    no-frame: true;
+    background: transparent;
+    preferred-width: 360px;
+    preferred-height: 200px;
+    Rectangle {
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: Palette.border;
+        background: Palette.background;
+        clip: true;
+        VerticalLayout {
+            Rectangle {
+                height: 36px;
+                background: Theme.accent;
+                // Tells assistive technology that this is the title bar.
+                accessible-role: window-title-bar;
+                accessible-label: "Frameless window";
+                // Dragging inside this area moves the window, like a native title bar.
+                WindowMoveArea {
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 6px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: "Custom title bar — drag me";
+                            color: white;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+
+                        Rectangle {
+                            width: 28px;
+                            Text {
+                                text: "✕";
+                                color: white;
+                            }
+
+                            // A plain click does not start a move, so children stay clickable.
+                            TouchArea {
+                                clicked => {
+                                    root.close-me();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: "no-frame: true with a transparent background gives a window whose shape and title bar are drawn in Slint.";
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+export component ConfirmDialog inherits Dialog {
+    in property <string> message: "Apply the changes?";
+    callback details-clicked();
+
+    title: "Dialog";
+    // The main content.
+    Text {
+        text: root.message;
+        wrap: word-wrap;
+        min-width: 260px;
+    }
+
+    // StandardButtons are placed in the platform's order and generate
+    // `ok-clicked` / `cancel-clicked` callbacks on the Dialog.
+    StandardButton {
+        kind: ok;
+    }
+
+    StandardButton {
+        kind: cancel;
+    }
+
+    // Any other element becomes a button of the row through its role.
+    Button {
+        text: "Details…";
+        dialog-button-role: action;
+        clicked => {
+            root.details-clicked();
+        }
+    }
+}
+
+export component TrayIcon inherits SystemTrayIcon {
+    in-out property <bool> notifications: true;
+    callback toggle-window();
+    callback quit();
+
+    icon: @image-url("icons/tray.svg");
+    title: "Slint Showcase";
+    tooltip: "Slint Showcase — click to show or hide the window";
+    clicked => {
+        root.toggle-window();
+    }
+    Menu {
+        MenuItem {
+            title: "Show / hide window";
+            activated => {
+                root.toggle-window();
+            }
+        }
+
+        MenuItem {
+            title: "Notifications";
+            checkable: true;
+            checked <=> root.notifications;
+        }
+
+        MenuSeparator { }
+
+        MenuItem {
+            title: "Quit";
+            activated => {
+                root.quit();
+            }
+        }
+    }
+}
+
+// --- the page -------------------------------------------------------------------
+
+export component WindowsPage inherits Page {
+    title: "Windows, popups and menus";
+    summary: "Window properties, extra top-level windows, a frameless window with WindowMoveArea, Dialog, PopupWindow, ContextMenuArea, SystemTrayIcon and snapshots.";
+
+    property <string> menu-log: "right-click the box (or press the Menu key)";
+    property <bool> wrap-enabled: true;
+
+    Demo {
+        title: "Window state";
+        feature: "Window { title, always-on-top, full-screen, maximized, minimized } and slint::Window in C++";
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            Switch {
+                text: "always-on-top";
+                checked <=> WindowState.always-on-top;
+            }
+
+            Switch {
+                text: "full-screen";
+                checked <=> WindowState.full-screen;
+            }
+
+            Switch {
+                text: "maximized";
+                checked <=> WindowState.maximized;
+            }
+
+            Button {
+                text: "Minimize";
+                clicked => {
+                    WindowState.minimized = true;
+                }
+            }
+
+            LineEdit {
+                placeholder-text: "title suffix";
+                text <=> WindowState.title-suffix;
+            }
+        }
+
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            Button {
+                text: "Refresh";
+                clicked => {
+                    WindowControl.refresh-info();
+                }
+            }
+
+            Button {
+                text: "set_size(1100×760)";
+                clicked => {
+                    WindowControl.resize-to(1100, 760);
+                }
+            }
+
+            Text {
+                text: WindowControl.info;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    Demo {
+        title: "More windows";
+        feature: "several components shown at once, no-frame + WindowMoveArea, Dialog";
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            Button {
+                text: "Open tool window";
+                enabled: WindowControl.multi-window-supported;
+                clicked => {
+                    WindowControl.open-tool-window();
+                }
+            }
+
+            Button {
+                text: "Open frameless window";
+                enabled: WindowControl.multi-window-supported;
+                clicked => {
+                    WindowControl.open-frameless-window();
+                }
+            }
+
+            Button {
+                text: "Open dialog";
+                enabled: WindowControl.multi-window-supported;
+                clicked => {
+                    WindowControl.open-dialog();
+                }
+            }
+
+            Chip {
+                text: "dialog result: \{WindowControl.dialog-result}";
+            }
+        }
+    }
+
+    Demo {
+        title: "PopupWindow";
+        feature: "PopupWindow { close-policy }, show(), close(), is-open";
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            anchor := Button {
+                text: "Show popup";
+                clicked => {
+                    popup.show();
+                }
+            }
+
+            Button {
+                text: "Show sticky popup";
+                clicked => {
+                    sticky.show();
+                }
+            }
+
+            Chip {
+                text: popup.is-open || sticky.is-open ? "a popup is open" : "no popup open";
+            }
+        }
+
+        // Closes when the user clicks anywhere outside of it.
+        popup := PopupWindow {
+            x: anchor.x;
+            y: anchor.y + anchor.height + 44px;
+            width: 240px;
+            close-policy: close-on-click-outside;
+            Rectangle {
+                background: Palette.background;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: Palette.border;
+                drop-shadow-blur: 12px;
+                drop-shadow-color: #00000060;
+                VerticalBox {
+                    Text {
+                        text: "close-policy: close-on-click-outside";
+                        wrap: word-wrap;
+                    }
+
+                    LineEdit {
+                        placeholder-text: "popups can hold any element";
+                    }
+                }
+            }
+        }
+
+        // Stays open until close() is called.
+        sticky := PopupWindow {
+            x: anchor.x + 120px;
+            y: anchor.y + anchor.height + 44px;
+            width: 240px;
+            close-policy: no-auto-close;
+            Rectangle {
+                background: Palette.background;
+                border-radius: 8px;
+                border-width: 1px;
+                border-color: Theme.warm;
+                VerticalBox {
+                    Text {
+                        text: "close-policy: no-auto-close";
+                    }
+
+                    Button {
+                        text: "close()";
+                        clicked => {
+                            sticky.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "Context menu";
+        feature: "ContextMenuArea { Menu { MenuItem, MenuSeparator, sub-Menu } } — icon, checkable, enabled (shortcuts: see the menu bar)";
+        Rectangle {
+            height: 64px;
+            border-radius: 6px;
+            background: Theme.accent.with-alpha(0.1);
+            ContextMenuArea {
+                Menu {
+                    MenuItem {
+                        title: "Copy";
+                        icon: @image-url("icons/star.svg");
+                        activated => {
+                            root.menu-log = "Copy";
+                        }
+                    }
+
+                    MenuItem {
+                        title: "Paste";
+                        enabled: false;
+                    }
+
+                    MenuSeparator { }
+
+                    MenuItem {
+                        title: "Word wrap";
+                        checkable: true;
+                        checked <=> root.wrap-enabled;
+                        activated => {
+                            root.menu-log = "Word wrap: \{root.wrap-enabled ? "on" : "off"}";
+                        }
+                    }
+
+                    Menu {
+                        title: "Send to";
+                        for target in ["Desktop", "Printer", "Mail recipient"]: MenuItem {
+                            title: target;
+                            activated => {
+                                root.menu-log = "Send to → \{target}";
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.menu-log;
+                }
+            }
+        }
+    }
+
+    Demo {
+        title: "System tray";
+        feature: "component inherits SystemTrayIcon { icon, tooltip, Menu { … } }";
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            Switch {
+                text: "Show tray icon";
+                enabled: WindowControl.tray-supported;
+                toggled => {
+                    WindowControl.set-tray-visible(self.checked);
+                }
+            }
+
+            Text {
+                text: WindowControl.tray-supported ? WindowControl.tray-event : "not available with this backend";
+                vertical-alignment: center;
+                color: Theme.muted;
+            }
+        }
+    }
+
+    Demo {
+        title: "Snapshot";
+        feature: "slint::Window::take_snapshot() → SharedPixelBuffer → Image";
+        HorizontalBox {
+            alignment: start;
+            padding: 0px;
+            VerticalLayout {
+                alignment: start;
+                Button {
+                    text: "Take snapshot";
+                    clicked => {
+                        WindowControl.take-snapshot();
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 320px;
+                height: 200px;
+                border-width: 1px;
+                border-color: Theme.hairline;
+                Image {
+                    width: 100%;
+                    height: 100%;
+                    source: WindowControl.snapshot;
+                    image-fit: contain;
+                }
+            }
+        }
+    }
+}
