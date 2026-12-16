@@ -1,5 +1,12 @@
 # Slint Showcase
 
+[![Build](https://github.com/Sulfuric-Cat/slint_showcase/actions/workflows/build.yml/badge.svg)](https://github.com/Sulfuric-Cat/slint_showcase/actions/workflows/build.yml)
+
+> [!NOTE]
+> This is a personal self-study project, made to learn Slint, modern C++ and CMake.
+> It isn't actively developed or maintained, and it isn't meant as a product or a reference implementation.
+> Issues and pull requests may go unanswered.
+
 A desktop application that tours the [Slint](https://slint.dev) UI toolkit, written in C++20
 against **Slint 1.19.1**.
 Each of its sixteen pages demonstrates one area of the toolkit, and every demo names the API it uses.
@@ -23,7 +30,7 @@ Rust builds the Slint runtime, and Python generates the glad OpenGL loader.
 Neither is needed at run time.
 
 The project is developed and tested on Ubuntu 24.04 with Clang 18, and its sources also compile with GCC 13.
-The Windows setup follows the requirements of Slint, GLFW and glad, but hasn't been run on a Windows machine yet.
+The [build workflow](.github/workflows/build.yml) builds and tests it on Ubuntu 24.04 with Clang and on Windows with Visual Studio 2026 and clang-cl.
 
 On Debian and Ubuntu, install the libraries that the Slint and GLFW source builds need with:
 

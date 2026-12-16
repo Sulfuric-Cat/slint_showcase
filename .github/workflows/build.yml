@@ -1,0 +1,95 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Slint 1.19 needs Rust 1.95 or newer.
+  RUST_TOOLCHAIN: stable
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (Clang, Ninja)
+            os: ubuntu-24.04
+            preset: linux-clang
+          - name: Windows (Visual Studio 2026, clang-cl)
+            os: windows-2025-vs2026
+            preset: windows-clang-cl
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang ninja-build \
+            libfontconfig-dev libxkbcommon-dev libgl-dev libegl-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            libwayland-dev wayland-protocols
+
+      # The "Visual Studio 18 2026" generator needs CMake 4.2 or newer.
+      - name: Install CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Install Rust
+        shell: bash
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+          rustc --version
+
+      # glad 2 generates its OpenGL loader with Python and jinja2.
+      - name: Install Python
+        id: python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Install jinja2
+        run: python -m pip install jinja2
+
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-${{ runner.os }}-${{ hashFiles('cmake/Slint.cmake') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - name: Show tool versions
+        shell: bash
+        run: |
+          cmake --version | head -n 1
+          python --version
+          if [ "$RUNNER_OS" = "Linux" ]; then clang++ --version | head -n 1; fi
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DPython_EXECUTABLE="${{ steps.python.outputs.python-path }}"
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      # The UI tests run on Slint's headless testing backend: no display needed.
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
