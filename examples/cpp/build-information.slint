@@ -1,0 +1,89 @@
+// A struct with a model field, set from C++ through a global.
+// C++ side: NativeController's constructor in src/showcase/controllers/native_controller.cpp
+// fills BuildInformation.build with app->global<BuildInformation>().set_build(...).
+
+import { Palette } from "std-widgets.slint";
+
+export struct BuildInfo {
+    slint-version: string,
+    compiler: string,
+    build-type: string,
+    backend: string,
+    // A model: C++ passes a std::shared_ptr<slint::Model<slint::SharedString>>.
+    features: [string],
+}
+
+export global BuildInformation {
+    in property <BuildInfo> build;
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component BuildInformationExample inherits VerticalLayout {
+    spacing: 8px;
+
+    Readout {
+        name: "Slint";
+        value: BuildInformation.build.slint-version;
+    }
+
+    Readout {
+        name: "C++ compiler";
+        value: "\{BuildInformation.build.compiler} (\{BuildInformation.build.build-type})";
+    }
+
+    Readout {
+        name: "Backend";
+        value: BuildInformation.build.backend;
+    }
+
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        Text {
+            text: "Features";
+            color: Palette.foreground.with-alpha(0.65);
+            min-width: 150px;
+            vertical-alignment: center;
+        }
+
+        for feature in BuildInformation.build.features: Chip {
+            text: feature;
+        }
+    }
+}

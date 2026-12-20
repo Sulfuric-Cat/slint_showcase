@@ -1,391 +1,73 @@
 // The std-widgets library: buttons, toggles, value inputs, text entry, pickers
 // and the style globals (Palette, StyleMetrics).
+// Each card shows one file of examples/.
 
-import {
-    Button, StandardButton, CheckBox, Switch, RadioGroup, ComboBox, Slider, SpinBox,
-    ProgressIndicator, Spinner, LineEdit, TextEdit, GroupBox, DatePickerPopup, TimePickerPopup,
-    Date, Time, Palette, StyleMetrics, AboutSlint, HorizontalBox, VerticalBox
-} from "std-widgets.slint";
-import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
-
-component PaletteSwatch inherits VerticalLayout {
-    in property <string> name;
-    in property <brush> brush;
-
-    spacing: 2px;
-    Rectangle {
-        height: 28px;
-        min-width: 76px;
-        background: root.brush;
-        border-width: 1px;
-        border-color: Palette.border;
-        border-radius: 4px;
-    }
-
-    Text {
-        text: root.name;
-        font-size: 10px;
-        horizontal-alignment: center;
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { ButtonsExample } from "@examples/widgets/buttons.slint";
+import { TogglesAndChoicesExample } from "@examples/widgets/toggles-and-choices.slint";
+import { ValuesAndProgressExample } from "@examples/widgets/values-and-progress.slint";
+import { TextEntryExample } from "@examples/widgets/text-entry.slint";
+import { DateAndTimePickersExample } from "@examples/widgets/date-and-time-pickers.slint";
+import { PaletteAndStyleMetricsExample } from "@examples/widgets/palette-and-stylemetrics.slint";
+import { AboutSlintExample } from "@examples/widgets/aboutslint.slint";
 
 export component WidgetsPage inherits Page {
     title: "Widgets";
     summary: "The std-widgets controls in the compiled style, the Palette and StyleMetrics globals, tooltips and pickers.";
 
-    property <int> clicks;
-    property <Date> picked-date: { year: 2026, month: 12, day: 13 };
-    property <Time> picked-time: { hour: 9, minute: 30, second: 0 };
-
     Demo {
         title: "Buttons";
         feature: "Button (primary, checkable, icon), StandardButton, Tooltip";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "Clicked \{root.clicks}×";
-                clicked => {
-                    root.clicks += 1;
-                }
-                // A Tooltip child shows styled text while the pointer rests on its parent.
-                Tooltip {
-                    text: @markdown("A **Tooltip** with *styled* text");
-                }
-            }
+        source: "examples/widgets/buttons.slint";
 
-            Button {
-                text: "Primary";
-                primary: true;
-            }
-
-            toggle := Button {
-                text: self.checked ? "Checked" : "Checkable";
-                checkable: true;
-            }
-
-            Button {
-                text: "Icon";
-                icon: @image-url("icons/star.svg");
-                colorize-icon: true;
-            }
-
-            Button {
-                text: "Disabled";
-                enabled: false;
-            }
-        }
-
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            // Standard buttons carry the platform's label and icon for their role.
-            StandardButton {
-                kind: ok;
-            }
-
-            StandardButton {
-                kind: cancel;
-            }
-
-            StandardButton {
-                kind: apply;
-            }
-
-            StandardButton {
-                kind: help;
-            }
-
-            StandardButton {
-                kind: retry;
-            }
-        }
+        ButtonsExample { }
     }
 
     Demo {
         title: "Toggles and choices";
         feature: "CheckBox, Switch, RadioGroup / RadioButton, ComboBox";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            VerticalBox {
-                padding: 0px;
-                alignment: start;
-                check := CheckBox {
-                    text: "CheckBox";
-                    checked: true;
-                }
+        source: "examples/widgets/toggles-and-choices.slint";
 
-                switch := Switch {
-                    text: "Switch";
-                }
-
-                CheckBox {
-                    text: "Disabled";
-                    enabled: false;
-                }
-            }
-
-            radio := RadioGroup {
-                title: "RadioGroup";
-                RadioButton {
-                    text: "Desktop";
-                    checked: true;
-                }
-
-                RadioButton {
-                    text: "Mobile";
-                }
-
-                RadioButton {
-                    text: "Embedded";
-                }
-            }
-
-            VerticalBox {
-                padding: 0px;
-                alignment: start;
-                combo := ComboBox {
-                    model: ["fluent", "material", "cupertino", "cosmic", "qt"];
-                    current-index: 0;
-                }
-
-                Chip {
-                    text: "check \{check.checked ? "on" : "off"} · switch \{switch.checked ? "on" : "off"} · \{radio.current-value} · \{combo.current-value}";
-                }
-            }
-        }
+        TogglesAndChoicesExample { }
     }
 
     Demo {
         title: "Values and progress";
         feature: "Slider (both orientations), SpinBox, ProgressIndicator, Spinner";
-        HorizontalBox {
-            padding: 0px;
-            VerticalBox {
-                padding: 0px;
-                value := Slider {
-                    minimum: 0;
-                    maximum: 100;
-                    step: 5;
-                    value: 40;
-                }
+        source: "examples/widgets/values-and-progress.slint";
 
-                SpinBox {
-                    minimum: 0;
-                    maximum: 100;
-                    step-size: 5;
-                    value: Math.round(value.value);
-                    edited(v) => {
-                        value.value = v;
-                    }
-                }
-
-                ProgressIndicator {
-                    progress: value.value / 100;
-                }
-
-                ProgressIndicator {
-                    indeterminate: true;
-                }
-            }
-
-            Slider {
-                orientation: vertical;
-                height: 110px;
-                minimum: 0;
-                maximum: 100;
-                value <=> value.value;
-            }
-
-            Spinner {
-                width: 48px;
-                height: 48px;
-                progress: value.value / 100;
-            }
-
-            Spinner {
-                width: 48px;
-                height: 48px;
-                indeterminate: true;
-            }
-        }
+        ValuesAndProgressExample { }
     }
 
     Demo {
         title: "Text entry";
         feature: "LineEdit (placeholder, input-type, read-only), TextEdit";
-        HorizontalBox {
-            padding: 0px;
-            VerticalBox {
-                padding: 0px;
-                name := LineEdit {
-                    placeholder-text: "placeholder-text";
-                    accepted(text) => {
-                        notes.text = notes.text + "\naccepted: " + text;
-                    }
-                }
+        source: "examples/widgets/text-entry.slint";
 
-                LineEdit {
-                    text: "secret";
-                    input-type: password;
-                }
-
-                LineEdit {
-                    text: "42";
-                    input-type: number;
-                    horizontal-alignment: right;
-                }
-
-                LineEdit {
-                    text: "read-only";
-                    read-only: true;
-                }
-            }
-
-            notes := TextEdit {
-                min-height: 130px;
-                text: "TextEdit is a multi-line editor.\nPress Enter in the first field to append a line.";
-                wrap: word-wrap;
-            }
-        }
+        TextEntryExample { }
     }
 
     Demo {
         title: "Date and time pickers";
         feature: "DatePickerPopup, TimePickerPopup";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "Pick a date…";
-                clicked => {
-                    date-picker.show();
-                }
-            }
+        source: "examples/widgets/date-and-time-pickers.slint";
 
-            Button {
-                text: "Pick a time…";
-                clicked => {
-                    time-picker.show();
-                }
-            }
-
-            Chip {
-                text: "\{root.picked-date.year}-\{root.picked-date.month}-\{root.picked-date.day}  \{root.picked-time.hour}:\{root.picked-time.minute < 10 ? "0" : ""}\{root.picked-time.minute}";
-            }
-        }
-
-        date-picker := DatePickerPopup {
-            x: 20px;
-            y: 20px;
-            close-policy: no-auto-close;
-            date: root.picked-date;
-            accepted(date) => {
-                root.picked-date = date;
-                date-picker.close();
-            }
-            canceled => {
-                date-picker.close();
-            }
-        }
-
-        time-picker := TimePickerPopup {
-            x: 20px;
-            y: 20px;
-            close-policy: no-auto-close;
-            time: root.picked-time;
-            use-24-hour-format: true;
-            accepted(time) => {
-                root.picked-time = time;
-                time-picker.close();
-            }
-            canceled => {
-                time-picker.close();
-            }
-        }
+        DateAndTimePickersExample { }
     }
 
     Demo {
         title: "Palette and StyleMetrics";
         feature: "Palette.*, Palette.color-scheme, StyleMetrics.layout-spacing / -padding";
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            PaletteSwatch {
-                name: "background";
-                brush: Palette.background;
-            }
+        source: "examples/widgets/palette-and-stylemetrics.slint";
 
-            PaletteSwatch {
-                name: "foreground";
-                brush: Palette.foreground;
-            }
-
-            PaletteSwatch {
-                name: "alternate-bg";
-                brush: Palette.alternate-background;
-            }
-
-            PaletteSwatch {
-                name: "control-bg";
-                brush: Palette.control-background;
-            }
-
-            PaletteSwatch {
-                name: "accent-bg";
-                brush: Palette.accent-background;
-            }
-
-            PaletteSwatch {
-                name: "selection-bg";
-                brush: Palette.selection-background;
-            }
-
-            PaletteSwatch {
-                name: "border";
-                brush: Palette.border;
-            }
-        }
-
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "Dark";
-                clicked => {
-                    Palette.color-scheme = ColorScheme.dark;
-                }
-            }
-
-            Button {
-                text: "Light";
-                clicked => {
-                    Palette.color-scheme = ColorScheme.light;
-                }
-            }
-
-            Button {
-                text: "Follow system";
-                clicked => {
-                    Palette.color-scheme = ColorScheme.unknown;
-                }
-            }
-
-            Chip {
-                text: "layout-spacing \{StyleMetrics.layout-spacing / 1px}px · layout-padding \{StyleMetrics.layout-padding / 1px}px";
-            }
-        }
+        PaletteAndStyleMetricsExample { }
     }
 
     Demo {
         title: "AboutSlint";
-        feature: "AboutSlint — the attribution badge";
-        HorizontalLayout {
-            alignment: start;
-            AboutSlint {
-                preferred-height: 110px;
-            }
-        }
+        feature: "AboutSlint - the attribution badge";
+        source: "examples/widgets/aboutslint.slint";
+
+        AboutSlintExample { }
     }
 }

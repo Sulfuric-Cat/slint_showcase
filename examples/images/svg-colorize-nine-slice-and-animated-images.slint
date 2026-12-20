@@ -1,0 +1,59 @@
+// SVG, colorize, nine-slice and animated images.
+// Uses: SVG sources, colorize, nine-slice(), animated GIF / APNG / WebP.
+// Needs, relative to this file: ../../data/icons/logo.svg, ../../data/icons/star.svg, ../../data/images/bubble.png, ../../data/images/spinner.gif.
+
+import { Slider } from "std-widgets.slint";
+
+export component SVGColorizeNineSliceAndAnimatedImagesExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 14px;
+        alignment: start;
+        Image {
+            width: 72px;
+            height: 72px;
+            source: @image-url("../../data/icons/logo.svg");
+        }
+
+        Image {
+            width: 72px;
+            height: 72px;
+            source: @image-url("../../data/icons/star.svg");
+            // Replaces every pixel's colour, keeping its alpha: recolourable icons.
+            colorize: #f59e0b;
+        }
+
+        Image {
+            width: 72px;
+            height: 72px;
+            source: @image-url("../../data/icons/star.svg");
+            colorize: @linear-gradient(45deg, #ec4899, #3b82f6);
+            transform-rotation: 20deg;
+        }
+
+        // The corners keep their size while the edges and the centre stretch.
+        Image {
+            width: nine-width.value * 1px;
+            height: 72px;
+            source: @image-url("../../data/images/bubble.png", nine-slice(16));
+            Text {
+                text: "nine-slice";
+                color: white;
+            }
+        }
+
+        // Animated images play by themselves.
+        Image {
+            width: 64px;
+            height: 64px;
+            source: @image-url("../../data/images/spinner.gif");
+        }
+    }
+
+    nine-width := Slider {
+        minimum: 60;
+        maximum: 320;
+        value: 180;
+    }
+}

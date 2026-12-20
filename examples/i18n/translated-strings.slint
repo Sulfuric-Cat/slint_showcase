@@ -1,0 +1,71 @@
+// Translated strings.
+// Uses: @tr("..."), placeholders, plurals (% n), context (=>).
+
+import { HorizontalBox, LineEdit, Palette, SpinBox } from "std-widgets.slint";
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component TranslatedStringsExample inherits VerticalLayout {
+    property <int> files: 3;
+
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        who := LineEdit {
+            text: "Ada";
+            width: 140px;
+        }
+
+        SpinBox {
+            minimum: 0;
+            maximum: 99;
+            value <=> root.files;
+        }
+    }
+
+    Readout {
+        name: "@tr(\"...\")";
+        value: @tr("Welcome to the Slint showcase");
+    }
+
+    Readout {
+        name: "placeholder {}";
+        value: @tr("Hello, {}!", who.text);
+    }
+
+    Readout {
+        name: "plural | ... % n";
+        value: @tr("{n} file selected" | "{n} files selected" % root.files);
+    }
+
+    Readout {
+        name: "context =>";
+        // The same English word needs different translations by context.
+        value: @tr("Menu" => "Open") + " / " + @tr("Shop sign" => "Open");
+    }
+
+    Readout {
+        name: "positional {0} {1}";
+        value: @tr("{0} of {1} done", root.files, 99);
+    }
+}

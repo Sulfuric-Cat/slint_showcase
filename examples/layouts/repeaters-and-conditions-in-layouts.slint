@@ -1,0 +1,58 @@
+// Repeaters and conditions in layouts.
+// Uses: for / if inside layouts take part in the layout.
+
+import { CheckBox, Palette, Slider } from "std-widgets.slint";
+
+component Block inherits Rectangle {
+    in property <string> label;
+
+    background: #3b82f6;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}
+
+component Stage inherits Rectangle {
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    background: #3b82f6.with-alpha(0.06);
+}
+
+export component RepeatersAndConditionsInLayoutsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        count := Slider {
+            minimum: 0;
+            maximum: 12;
+            value: 5;
+        }
+
+        extra := CheckBox {
+            text: "if: show extra cell";
+            checked: true;
+        }
+    }
+
+    Stage {
+        HorizontalLayout {
+            padding: 8px;
+            spacing: 6px;
+            for i in Math.round(count.value): Block {
+                label: i;
+            }
+            if extra.checked: Block {
+                label: "if";
+                background: #f59e0b;
+            }
+        }
+    }
+}

@@ -1,362 +1,54 @@
 // Image (raster, SVG, animated, nine-slice, tiling) and Path (vector drawing).
+// Each card shows one file of examples/.
 
-import { Slider, CheckBox, Switch, ComboBox } from "std-widgets.slint";
-import { Page, Demo, Row, Theme } from "../common/kit.slint";
-
-component Framed inherits Rectangle {
-    in property <string> label;
-
-    width: 150px;
-    height: 110px;
-    border-width: 1px;
-    border-color: Theme.hairline;
-    border-radius: 4px;
-    clip: true;
-    @children
-    Rectangle {
-        y: parent.height - self.height;
-        height: 18px;
-        background: #000000a0;
-        Text {
-            text: root.label;
-            color: white;
-            font-size: 10px;
-        }
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { ImageFitExample } from "@examples/images/image-fit.slint";
+import { SourceClipTilingAndRenderingExample } from "@examples/images/source-clip-tiling-and-rendering.slint";
+import { SVGColorizeNineSliceAndAnimatedImagesExample } from "@examples/images/svg-colorize-nine-slice-and-animated-images.slint";
+import { PathExample } from "@examples/images/path.slint";
+import { StrokesDashesAndMotionAlongAPathExample } from "@examples/images/strokes-dashes-and-motion-along-a-path.slint";
 
 export component GraphicsPage inherits Page {
-    property <string> curve: "M 10 90 C 110 -30 190 150 290 40 S 400 20 410 90";
-
     title: "Images and paths";
     summary: "Image: fitting, alignment, tiling, nine-slice, colorize, source clip, SVG and animated images. Path: commands, elements, fill rules, dashes and points along a path.";
 
     Demo {
         title: "Image fit";
         feature: "@image-url(), image-fit, horizontal-/vertical-alignment";
-        HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            Framed {
-                label: "fill";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/landscape.png");
-                    image-fit: fill;
-                }
-            }
+        source: "examples/images/image-fit.slint";
 
-            Framed {
-                label: "contain";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/landscape.png");
-                    image-fit: contain;
-                }
-            }
-
-            Framed {
-                label: "cover";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/landscape.png");
-                    image-fit: cover;
-                }
-            }
-
-            Framed {
-                label: "preserve, top left";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/landscape.png");
-                    image-fit: preserve;
-                    horizontal-alignment: left;
-                    vertical-alignment: top;
-                }
-            }
-        }
-
-        Row {
-            name: "intrinsic size";
-            value: "\{@image-url("images/landscape.png").width} × \{@image-url("images/landscape.png").height} px";
-        }
+        ImageFitExample { }
     }
 
     Demo {
         title: "Source clip, tiling and rendering";
         feature: "source-clip-*, horizontal-/vertical-tiling, image-rendering";
-        HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            Framed {
-                label: "source-clip (the sun)";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/landscape.png");
-                    source-clip-x: 300;
-                    source-clip-y: 150;
-                    source-clip-width: 120;
-                    source-clip-height: 100;
-                }
-            }
+        source: "examples/images/source-clip-tiling-and-rendering.slint";
 
-            Framed {
-                label: "tiling: repeat";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/tile.png");
-                    horizontal-tiling: repeat;
-                    vertical-tiling: repeat;
-                }
-            }
-
-            Framed {
-                label: "tiling: round";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/tile.png");
-                    horizontal-tiling: round;
-                    vertical-tiling: round;
-                }
-            }
-
-            Framed {
-                label: "smooth";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/pixel-art.png");
-                }
-            }
-
-            Framed {
-                label: "pixelated";
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: @image-url("images/pixel-art.png");
-                    image-rendering: pixelated;
-                }
-            }
-        }
+        SourceClipTilingAndRenderingExample { }
     }
 
     Demo {
         title: "SVG, colorize, nine-slice and animated images";
         feature: "SVG sources, colorize, nine-slice(), animated GIF / APNG / WebP";
-        HorizontalLayout {
-            spacing: 14px;
-            alignment: start;
-            Image {
-                width: 72px;
-                height: 72px;
-                source: @image-url("icons/logo.svg");
-            }
+        source: "examples/images/svg-colorize-nine-slice-and-animated-images.slint";
 
-            Image {
-                width: 72px;
-                height: 72px;
-                source: @image-url("icons/star.svg");
-                // Replaces every pixel's colour, keeping its alpha: recolourable icons.
-                colorize: Theme.warm;
-            }
-
-            Image {
-                width: 72px;
-                height: 72px;
-                source: @image-url("icons/star.svg");
-                colorize: @linear-gradient(45deg, #ec4899, #3b82f6);
-                transform-rotation: 20deg;
-            }
-
-            // The corners keep their size while the edges and the centre stretch.
-            Image {
-                width: nine-width.value * 1px;
-                height: 72px;
-                source: @image-url("images/bubble.png", nine-slice(16));
-                Text {
-                    text: "nine-slice";
-                    color: white;
-                }
-            }
-
-            // Animated images play by themselves.
-            Image {
-                width: 64px;
-                height: 64px;
-                source: @image-url("images/spinner.gif");
-            }
-        }
-
-        nine-width := Slider {
-            minimum: 60;
-            maximum: 320;
-            value: 180;
-        }
+        SVGColorizeNineSliceAndAnimatedImagesExample { }
     }
 
     Demo {
         title: "Path";
         feature: "commands (SVG path data), MoveTo / LineTo / ArcTo / CubicTo / QuadraticTo / Close";
-        HorizontalLayout {
-            spacing: 16px;
-            alignment: start;
-            // SVG path data.
-            Path {
-                width: 110px;
-                height: 110px;
-                commands: "M 50 5 L 61 38 L 97 38 L 68 59 L 79 93 L 50 72 L 21 93 L 32 59 L 3 38 L 39 38 Z";
-                fill: Theme.warm;
-                stroke: #92400e;
-                stroke-width: 2px;
-            }
+        source: "examples/images/path.slint";
 
-            // The same idea with path elements, whose coordinates are bindings.
-            Path {
-                width: 110px;
-                height: 110px;
-                viewbox-width: 100;
-                viewbox-height: 100;
-                fill: @linear-gradient(180deg, #60a5fa, #1d4ed8);
-                stroke: #1e3a8a;
-                stroke-width: 2px;
-                MoveTo {
-                    x: 10;
-                    y: 50;
-                }
-
-                ArcTo {
-                    x: 90;
-                    y: 50;
-                    radius-x: 40;
-                    radius-y: 40;
-                    sweep: true;
-                }
-
-                QuadraticTo {
-                    x: 50;
-                    y: 60 + bend.value;
-                    control-x: 80;
-                    control-y: 90;
-                }
-
-                CubicTo {
-                    x: 10;
-                    y: 50;
-                    control-1-x: 30;
-                    control-1-y: 95;
-                    control-2-x: 10;
-                    control-2-y: 80;
-                }
-
-                Close { }
-            }
-
-            // Two nested squares: the fill rule decides whether the inner one is a hole.
-            Path {
-                width: 110px;
-                height: 110px;
-                commands: "M 5 5 H 95 V 95 H 5 Z M 30 30 H 70 V 70 H 30 Z";
-                fill: Theme.accent-2;
-                fill-rule: even-odd.checked ? evenodd : nonzero;
-            }
-
-            VerticalLayout {
-                spacing: 8px;
-                alignment: center;
-                even-odd := CheckBox {
-                    text: "fill-rule: evenodd";
-                    checked: true;
-                }
-
-                Text {
-                    text: "bend the quadratic segment";
-                    color: Theme.muted;
-                }
-
-                bend := Slider {
-                    width: 180px;
-                    minimum: -30;
-                    maximum: 30;
-                    value: 20;
-                }
-            }
-        }
+        PathExample { }
     }
 
     Demo {
         title: "Strokes, dashes and motion along a path";
         feature: "stroke-line-cap / -join, stroke-dash-array, stroke-dash-offset, point-at(), angle-at()";
-        HorizontalLayout {
-            spacing: 12px;
-            dashed := Switch {
-                text: "dashed";
-                checked: true;
-            }
+        source: "examples/images/strokes-dashes-and-motion-along-a-path.slint";
 
-            cap := ComboBox {
-                model: ["butt", "round", "square"];
-                current-index: 1;
-            }
-
-            progress := Slider {
-                minimum: 0;
-                maximum: 1;
-                value: 0.35;
-            }
-        }
-
-        Rectangle {
-            height: 130px;
-            track := Path {
-                x: 20px;
-                y: 10px;
-                width: 420px;
-                height: 110px;
-                viewbox-width: 420;
-                viewbox-height: 110;
-                commands: root.curve;
-                stroke: dashed.checked ? Theme.accent.with-alpha(0.2) : Theme.accent;
-                stroke-width: 6px;
-                stroke-line-cap: cap.current-index == 0 ? butt : cap.current-index == 1 ? round : square;
-                stroke-line-join: round;
-            }
-
-            if dashed.checked: Path {
-                x: track.x;
-                y: track.y;
-                width: track.width;
-                height: track.height;
-                viewbox-width: 420;
-                viewbox-height: 110;
-                commands: root.curve;
-                stroke: Theme.accent;
-                stroke-width: 6px;
-                stroke-line-cap: track.stroke-line-cap;
-                // Dash and gap lengths, as a literal array of lengths.
-                stroke-dash-array: [14px, 10px];
-                // Animating the offset makes the dashes march.
-                stroke-dash-offset: -Math.mod(animation-tick() / 30ms, 24) * 1px;
-            }
-
-            // point-at(t) and angle-at(t) give the position and tangent at t in 0..1.
-            Rectangle {
-                property <Point> at: track.point-at(progress.value);
-                x: track.x + self.at.x - self.width / 2;
-                y: track.y + self.at.y - self.height / 2;
-                width: 28px;
-                height: 14px;
-                border-radius: 3px;
-                background: Theme.bad;
-                transform-rotation: track.angle-at(progress.value);
-            }
-        }
+        StrokesDashesAndMotionAlongAPathExample { }
     }
 }

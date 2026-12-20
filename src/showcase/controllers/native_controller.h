@@ -11,8 +11,9 @@
 
 namespace showcase {
 
-/// Backs the "C++ integration" page: build information, a worker thread,
-/// a slint::Timer, images made from pixel buffers and a few pure callbacks.
+/// Implements the globals of examples/cpp/: build information, a worker thread,
+/// a slint::Timer, images made from pixel buffers and from bytes, and pure callbacks.
+/// Each section of the constructor is headed by the example it implements.
 class NativeController
 {
 public:

@@ -60,7 +60,8 @@ TEST_CASE("every page can be instantiated", "[navigation]")
 
     const auto count_elements = [&window] {
         int elements = 0;
-        slint::testing::ElementHandle::visit_elements(window, [&elements](slint::testing::ElementHandle) { ++elements; });
+        slint::testing::ElementHandle::visit_elements(
+            window, [&elements](slint::testing::ElementHandle) { ++elements; });
         return elements;
     };
 

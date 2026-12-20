@@ -1,0 +1,56 @@
+// A slint::Timer owned by C++ updates the UI four times a second.
+// C++ side: NativeController::set_clock_running() in src/showcase/controllers/native_controller.cpp.
+// For timers that only change the UI, the Timer element in Slint is simpler:
+// see examples/animations/animation-tick-and-timer.slint.
+
+import { HorizontalBox, Switch } from "std-widgets.slint";
+
+export global Clock {
+    callback set-running(running: bool);
+    in property <string> time: "--:--:--";
+    in property <int> ticks;
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component CppTimerExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Switch {
+            text: "Clock running";
+            checked: true;
+            toggled => {
+                Clock.set-running(self.checked);
+            }
+        }
+
+        Text {
+            text: Clock.time;
+            font-family: "JetBrains Mono";
+            font-size: 20px;
+            vertical-alignment: center;
+        }
+
+        Chip {
+            text: "\{Clock.ticks} ticks";
+        }
+    }
+}

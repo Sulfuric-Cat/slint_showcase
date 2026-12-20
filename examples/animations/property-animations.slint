@@ -1,0 +1,70 @@
+// Property animations.
+// Uses: animate x, background { duration, delay, easing, iteration-count, direction }.
+
+import { Button, HorizontalBox, Palette } from "std-widgets.slint";
+
+export component PropertyAnimationsExample inherits VerticalLayout {
+    property <bool> toggled;
+
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Animate";
+            clicked => {
+                root.toggled = !root.toggled;
+            }
+        }
+
+        Text {
+            text: "Setting a property that has an animate block interpolates to the new value.";
+            vertical-alignment: center;
+            color: Palette.foreground.with-alpha(0.65);
+        }
+    }
+
+    Rectangle {
+        height: 70px;
+        Rectangle {
+            x: root.toggled ? parent.width - self.width : 0px;
+            y: 5px;
+            width: root.toggled ? 120px : 60px;
+            height: 60px;
+            border-radius: root.toggled ? 30px : 6px;
+            background: root.toggled ? #ef4444 : #3b82f6;
+            // One block can animate several properties...
+            animate x, width, border-radius {
+                duration: 600ms;
+                easing: ease-in-out;
+            }
+            // ...and each property can have its own timing.
+            animate background {
+                duration: 600ms;
+                delay: 300ms;
+            }
+        }
+    }
+
+    Rectangle {
+        height: 30px;
+        // iteration-count: -1 repeats forever; alternate plays it back and forth.
+        Rectangle {
+            property <bool> go;
+            x: self.go ? parent.width - self.width : 0px;
+            width: 30px;
+            border-radius: 15px;
+            background: #8b5cf6;
+            animate x {
+                duration: 1500ms;
+                easing: ease-in-out-sine;
+                iteration-count: -1;
+                direction: alternate;
+            }
+            init => {
+                self.go = true;
+            }
+        }
+    }
+}

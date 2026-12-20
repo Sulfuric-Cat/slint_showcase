@@ -1,0 +1,72 @@
+// Buttons.
+// Uses: Button (primary, checkable, icon), StandardButton, Tooltip.
+// Needs, relative to this file: ../../data/icons/star.svg.
+
+import { Button, HorizontalBox, StandardButton } from "std-widgets.slint";
+
+export component ButtonsExample inherits VerticalLayout {
+    property <int> clicks;
+
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Clicked \{root.clicks} times";
+            clicked => {
+                root.clicks += 1;
+            }
+            // A Tooltip child shows styled text while the pointer rests on its parent.
+            Tooltip {
+                text: @markdown("A **Tooltip** with *styled* text");
+            }
+        }
+
+        Button {
+            text: "Primary";
+            primary: true;
+        }
+
+        toggle := Button {
+            text: self.checked ? "Checked" : "Checkable";
+            checkable: true;
+        }
+
+        Button {
+            text: "Icon";
+            icon: @image-url("../../data/icons/star.svg");
+            colorize-icon: true;
+        }
+
+        Button {
+            text: "Disabled";
+            enabled: false;
+        }
+    }
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        // Standard buttons carry the platform's label and icon for their role.
+        StandardButton {
+            kind: ok;
+        }
+
+        StandardButton {
+            kind: cancel;
+        }
+
+        StandardButton {
+            kind: apply;
+        }
+
+        StandardButton {
+            kind: help;
+        }
+
+        StandardButton {
+            kind: retry;
+        }
+    }
+}

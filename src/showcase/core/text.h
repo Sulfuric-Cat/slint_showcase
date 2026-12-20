@@ -23,7 +23,7 @@ namespace showcase::core {
 /// case-insensitive text. Returns true when `a` sorts before `b`.
 [[nodiscard]] bool natural_less(std::string_view a, std::string_view b);
 
-/// "1.5 kB", "20.0 MB", … with decimal (1000-based) units.
+/// "1.5 kB", "20.0 MB", ... with decimal (1000-based) units.
 [[nodiscard]] std::string format_bytes(double bytes);
 
 /// Number of steps the Collatz sequence starting at `n` takes to reach 1.

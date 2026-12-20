@@ -1,0 +1,47 @@
+// FocusScope and key events.
+// Uses: has-focus, key-pressed / key-released, KeyEvent, Key namespace, focus().
+
+import { Button, HorizontalBox, Palette } from "std-widgets.slint";
+
+export component FocusScopeAndKeyEventsExample inherits VerticalLayout {
+    property <string> key-log: "click the box, then type";
+
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        Rectangle {
+            height: 60px;
+            border-radius: 6px;
+            border-width: scope.has-focus ? 2px : 1px;
+            border-color: scope.has-focus ? #3b82f6 : Palette.border;
+            scope := FocusScope {
+                key-pressed(event) => {
+                    root.key-log = "pressed "
+                        + (event.modifiers.control ? "Control+" : "")
+                        + (event.modifiers.alt ? "Alt+" : "")
+                        + (event.modifiers.shift ? "Shift+" : "")
+                        + (event.text == Key.Return ? "Return" : event.text == Key.Escape ? "Escape" : event.text == Key.UpArrow ? "UpArrow" : event.text == Key.DownArrow ? "DownArrow" : event.text == Key.LeftArrow ? "LeftArrow" : event.text == Key.RightArrow ? "RightArrow" : event.text == Key.Backspace ? "Backspace" : event.text == " " ? "Space" : event.text)
+                        + (event.repeat ? " (repeat)" : "");
+                    // Let Tab through so keyboard navigation keeps working.
+                    return event.text == Key.Tab || event.text == Key.Backtab ? reject : accept;
+                }
+                focus-gained(reason) => {
+                    root.key-log = reason == FocusReason.tab-navigation ? "focused by Tab - type" : "focused - type";
+                }
+            }
+
+            Text {
+                text: root.key-log;
+            }
+        }
+
+        Button {
+            horizontal-stretch: 0;
+            text: "scope.focus()";
+            clicked => {
+                scope.focus();
+            }
+        }
+    }
+}

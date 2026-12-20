@@ -9,26 +9,32 @@ namespace showcase {
 WindowsController::WindowsController(const slint::ComponentHandle<ui::AppWindow> &app, bool custom_platform)
     : app_(app)
 {
-    const auto &control = app->global<ui::WindowControl>();
-
 #if defined(SHOWCASE_SLINT_HAS_SYSTEM_TRAY)
-    control.set_tray_supported(!custom_platform);
+    app->global<ui::TrayControl>().set_supported(!custom_platform);
 #else
     (void)custom_platform;
-    control.set_tray_supported(false);
+    app->global<ui::TrayControl>().set_supported(false);
 #endif
 
-    control.on_open_tool_window([this] { open_tool_window(); });
-    control.on_open_frameless_window([this] { open_frameless_window(); });
-    control.on_open_dialog([this] { open_dialog(); });
-    control.on_set_tray_visible([this](bool visible) { set_tray_visible(visible); });
-    control.on_refresh_info([this] { refresh_info(); });
-    control.on_take_snapshot([this] { take_snapshot(); });
-    control.on_resize_to([this](int width, int height) {
+    // examples/windows/more-windows.slint
+    const auto &extra_windows = app->global<ui::ExtraWindows>();
+    extra_windows.on_open_tool_window([this] { open_tool_window(); });
+    extra_windows.on_open_frameless_window([this] { open_frameless_window(); });
+    extra_windows.on_open_dialog([this] { open_dialog(); });
+
+    // examples/windows/system-tray.slint
+    app->global<ui::TrayControl>().on_set_visible([this](bool visible) { set_tray_visible(visible); });
+
+    // examples/windows/snapshot.slint
+    app->global<ui::Snapshot>().on_take([this] { take_snapshot(); });
+
+    // examples/windows/window-state.slint
+    const auto &window_info = app->global<ui::WindowInfo>();
+    window_info.on_refresh([this] { refresh_info(); });
+    window_info.on_resize_to([this](int width, int height) {
         if (const auto locked = app_.lock()) {
             // LogicalSize is in the window's own, scale independent pixels.
-            (*locked)->window().set_size(
-                    slint::LogicalSize({ static_cast<float>(width), static_cast<float>(height) }));
+            (*locked)->window().set_size(slint::LogicalSize({ static_cast<float>(width), static_cast<float>(height) }));
             refresh_info();
         }
     });
@@ -85,7 +91,7 @@ void WindowsController::open_dialog()
         const slint::ComponentWeakHandle<ui::ConfirmDialog> dialog(*dialog_);
         const auto finish = [app = app_, dialog](const char *result, bool close) {
             if (const auto locked = app.lock())
-                (*locked)->global<ui::WindowControl>().set_dialog_result(result);
+                (*locked)->global<ui::ExtraWindows>().set_dialog_result(result);
             if (close) {
                 if (auto locked = dialog.lock())
                     (*locked)->hide();
@@ -97,7 +103,7 @@ void WindowsController::open_dialog()
         (*dialog_)->on_details_clicked([finish] { finish("Details (dialog still open)", false); });
     }
     if (const auto locked = app_.lock())
-        (*locked)->global<ui::WindowControl>().set_dialog_result("open");
+        (*locked)->global<ui::ExtraWindows>().set_dialog_result("open");
     (*dialog_)->show();
 }
 
@@ -119,15 +125,14 @@ void WindowsController::set_tray_visible(bool visible)
                     (*locked)->hide();
                 else
                     (*locked)->show();
-                (*locked)->global<ui::WindowControl>().set_tray_event("the tray icon toggled the window");
+                (*locked)->global<ui::TrayControl>().set_event("the tray icon toggled the window");
             }
         });
         (*tray_)->on_quit([] { slint::quit_event_loop(); });
     }
     (*tray_)->show();
     if (const auto locked = app_.lock()) {
-        (*locked)->global<ui::WindowControl>().set_tray_event(
-                "tray icon shown (needs a StatusNotifierItem host on Linux)");
+        (*locked)->global<ui::TrayControl>().set_event("tray icon shown (needs a StatusNotifierItem host on Linux)");
     }
 }
 
@@ -141,10 +146,10 @@ void WindowsController::refresh_info()
     const slint::PhysicalPosition position = window.position();
     std::array<char, 200> text {};
     std::snprintf(text.data(), text.size(), "%u x %u physical px at (%d, %d), scale factor %.2f%s%s%s", size.width,
-                  size.height, position.x, position.y, static_cast<double>(window.scale_factor()),
-                  window.is_fullscreen() ? ", full screen" : "", window.is_maximized() ? ", maximized" : "",
-                  window.is_minimized() ? ", minimized" : "");
-    (*locked)->global<ui::WindowControl>().set_info(text.data());
+        size.height, position.x, position.y, static_cast<double>(window.scale_factor()),
+        window.is_fullscreen() ? ", full screen" : "", window.is_maximized() ? ", maximized" : "",
+        window.is_minimized() ? ", minimized" : "");
+    (*locked)->global<ui::WindowInfo>().set_info(text.data());
 }
 
 void WindowsController::take_snapshot()
@@ -154,7 +159,7 @@ void WindowsController::take_snapshot()
         return;
     // Renders the window's current contents into an RGBA pixel buffer.
     if (const auto pixels = (*locked)->window().take_snapshot())
-        (*locked)->global<ui::WindowControl>().set_snapshot(slint::Image(*pixels));
+        (*locked)->global<ui::Snapshot>().set_image(slint::Image(*pixels));
 }
 
 } // namespace showcase

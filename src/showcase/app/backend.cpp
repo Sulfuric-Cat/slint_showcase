@@ -5,8 +5,8 @@
 #include <cstdlib>
 
 #if defined(SHOWCASE_HAS_GLFW)
-#    include "showcase/platform/gl_probe.h"
-#    include "showcase/platform/glfw_platform.h"
+#include "showcase/platform/gl_probe.h"
+#include "showcase/platform/glfw_platform.h"
 #endif
 
 namespace showcase {
@@ -20,8 +20,8 @@ constexpr int opengl_minor = 3;
 BackendInfo use_opengl()
 {
     // Aborts with a message when no OpenGL renderer can provide this.
-    slint::select_backend({ .graphics_api = slint::GraphicsAPI::OpenGL,
-                            .min_opengl_version = { { opengl_major, opengl_minor } } });
+    slint::select_backend(
+        { .graphics_api = slint::GraphicsAPI::OpenGL, .min_opengl_version = { { opengl_major, opengl_minor } } });
     return BackendInfo { .description = "Slint backend with an OpenGL 3.3 renderer", .custom_platform = false };
 }
 
@@ -51,7 +51,7 @@ std::optional<BackendInfo> select_backend(core::BackendChoice choice, std::strin
         if (!platform::install_glfw_platform(error))
             return std::nullopt;
         return BackendInfo { .description = "Custom platform: GLFW window, Slint software renderer, OpenGL present",
-                             .custom_platform = true };
+            .custom_platform = true };
 #else
         error = "this build has no GLFW platform (configure with -DSHOWCASE_WITH_GLFW=ON)";
         return std::nullopt;

@@ -1,23 +1,15 @@
 // Rectangle and the visual properties every element has: borders, gradients,
 // shadows, backdrop blur, clipping, opacity, transforms, z-order, visibility.
+// Each card shows one file of examples/.
 
-import { Slider, CheckBox, Switch, Palette } from "std-widgets.slint";
-import { Page, Demo, Block, Theme } from "../common/kit.slint";
-
-component Swatch inherits Rectangle {
-    in property <string> label;
-    in property <brush> label-color: white;
-
-    min-width: 96px;
-    height: 72px;
-    border-radius: 8px;
-    Text {
-        text: root.label;
-        color: root.label-color;
-        font-size: 11px;
-        font-weight: 600;
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { RectangleExample } from "@examples/shapes/rectangle.slint";
+import { GradientsExample } from "@examples/shapes/gradients.slint";
+import { ShadowsExample } from "@examples/shapes/shadows.slint";
+import { BackdropBlurExample } from "@examples/shapes/backdrop-blur.slint";
+import { ClipOpacityAndVisibilityExample } from "@examples/shapes/clip-opacity-and-visibility.slint";
+import { TransformsExample } from "@examples/shapes/transforms.slint";
+import { PositionAndStackingExample } from "@examples/shapes/position-and-stacking.slint";
 
 export component ShapesPage inherits Page {
     title: "Shapes and effects";
@@ -26,347 +18,56 @@ export component ShapesPage inherits Page {
     Demo {
         title: "Rectangle";
         feature: "background, border-width, border-color, border-radius (per corner)";
-        radius := Slider {
-            minimum: 0;
-            maximum: 36;
-            value: 12;
-        }
+        source: "examples/shapes/rectangle.slint";
 
-        HorizontalLayout {
-            spacing: 12px;
-            alignment: start;
-            Swatch {
-                label: "border-radius";
-                background: Theme.accent;
-                border-radius: radius.value * 1px;
-            }
-
-            Swatch {
-                label: "border";
-                label-color: Palette.foreground;
-                border-width: 3px;
-                border-color: Theme.warm;
-                border-radius: radius.value * 1px;
-            }
-
-            Rectangle {
-                min-width: 96px;
-                height: 72px;
-                background: Theme.accent-2;
-                // Corners without a radius of their own follow border-radius (0 here).
-                border-top-left-radius: radius.value * 1px;
-                border-bottom-right-radius: radius.value * 2px;
-                Text {
-                    text: "per corner";
-                    color: white;
-                    font-size: 11px;
-                }
-            }
-
-            Swatch {
-                label: "gradient border";
-                label-color: Palette.foreground;
-                background: Theme.card;
-                border-width: 4px;
-                border-color: @linear-gradient(45deg, #f43f5e, #f59e0b, #22c55e);
-                border-radius: radius.value * 1px;
-            }
-        }
+        RectangleExample { }
     }
 
     Demo {
         title: "Gradients";
         feature: "@linear-gradient, @radial-gradient (circle / ellipse), @conic-gradient";
-        angle := Slider {
-            minimum: 0;
-            maximum: 360;
-            value: 90;
-        }
+        source: "examples/shapes/gradients.slint";
 
-        HorizontalLayout {
-            spacing: 12px;
-            alignment: start;
-            Swatch {
-                label: "linear \{Math.round(angle.value)}°";
-                background: @linear-gradient(angle.value * 1deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
-            }
-
-            Swatch {
-                label: "radial circle";
-                background: @radial-gradient(circle, #fde68a 0%, #f59e0b 60%, #7c2d12 100%);
-            }
-
-            Swatch {
-                label: "radial ellipse";
-                background: @radial-gradient(ellipse 70px 40px at 30px 24px, #ffffff 0%, #22d3ee 40%, #0e7490 100%);
-            }
-
-            Swatch {
-                label: "conic";
-                background: @conic-gradient(from angle.value * 1deg, #ef4444 0deg, #eab308 90deg, #22c55e 180deg, #3b82f6 270deg, #ef4444 360deg);
-            }
-
-            Swatch {
-                label: "translucent";
-                background: @linear-gradient(90deg, #3b82f6ff 0%, #3b82f600 100%);
-            }
-        }
+        GradientsExample { }
     }
 
     Demo {
         title: "Shadows";
         feature: "drop-shadow-* (offset, blur, spread, color), inner-shadow-*";
-        blur := Slider {
-            minimum: 0;
-            maximum: 30;
-            value: 12;
-        }
+        source: "examples/shapes/shadows.slint";
 
-        HorizontalLayout {
-            spacing: 28px;
-            padding: 16px;
-            alignment: start;
-            Swatch {
-                label: "drop-shadow";
-                background: Theme.accent;
-                drop-shadow-blur: blur.value * 1px;
-                drop-shadow-offset-x: 4px;
-                drop-shadow-offset-y: 6px;
-                drop-shadow-color: #000000a0;
-            }
-
-            Swatch {
-                label: "spread (glow)";
-                background: Theme.accent-2;
-                drop-shadow-blur: blur.value * 1px;
-                drop-shadow-spread: 4px;
-                drop-shadow-color: Theme.accent-2;
-            }
-
-            Swatch {
-                label: "inner-shadow";
-                label-color: #1e293b;
-                background: #e2e8f0;
-                inner-shadow-blur: blur.value * 1px;
-                inner-shadow-offset-x: 3px;
-                inner-shadow-offset-y: 3px;
-                inner-shadow-color: #000000c0;
-            }
-        }
+        ShadowsExample { }
     }
 
     Demo {
         title: "Backdrop blur";
-        feature: "Rectangle { backdrop-blur } — frosted glass (FemtoVG and Skia renderers)";
-        glass-blur := Slider {
-            minimum: 0;
-            maximum: 24;
-            value: 10;
-        }
+        feature: "Rectangle { backdrop-blur } - frosted glass (FemtoVG and Skia renderers)";
+        source: "examples/shapes/backdrop-blur.slint";
 
-        Rectangle {
-            height: 110px;
-            border-radius: 8px;
-            clip: true;
-            background: @linear-gradient(90deg, #f43f5e, #f59e0b, #22c55e, #3b82f6, #8b5cf6);
-            for i in 9: Rectangle {
-                x: i * 70px + 10px;
-                y: Math.mod(i, 2) == 0 ? 12px : 54px;
-                width: 44px;
-                height: 44px;
-                border-radius: 22px;
-                background: white.with-alpha(0.85);
-            }
-            Rectangle {
-                x: 60px;
-                y: 20px;
-                width: 320px;
-                height: 70px;
-                border-radius: 12px;
-                border-width: 1px;
-                border-color: #ffffff80;
-                background: #ffffff30;
-                backdrop-blur: glass-blur.value * 1px;
-                Text {
-                    text: "backdrop-blur: \{Math.round(glass-blur.value)}px";
-                    color: white;
-                    font-weight: 700;
-                }
-            }
-        }
+        BackdropBlurExample { }
     }
 
     Demo {
         title: "Clip, opacity and visibility";
         feature: "clip, opacity, visible, cache-rendering-hint";
-        HorizontalLayout {
-            spacing: 12px;
-            clip-toggle := CheckBox {
-                text: "clip";
-                checked: true;
-            }
+        source: "examples/shapes/clip-opacity-and-visibility.slint";
 
-            visible-toggle := CheckBox {
-                text: "visible";
-                checked: true;
-            }
-
-            opacity-slider := Slider {
-                minimum: 0;
-                maximum: 1;
-                value: 0.8;
-            }
-        }
-
-        HorizontalLayout {
-            spacing: 40px;
-            padding: 12px;
-            alignment: start;
-            Rectangle {
-                width: 110px;
-                height: 70px;
-                border-radius: 16px;
-                border-width: 2px;
-                border-color: Theme.accent;
-                clip: clip-toggle.checked;
-                Rectangle {
-                    x: 50px;
-                    y: 30px;
-                    width: 90px;
-                    height: 60px;
-                    background: Theme.warm;
-                }
-            }
-
-            Rectangle {
-                width: 110px;
-                height: 70px;
-                // Opacity applies to the element and all of its children as one group.
-                opacity: opacity-slider.value;
-                visible: visible-toggle.checked;
-                // Renders the sub-tree into a cached layer.
-                cache-rendering-hint: true;
-                Rectangle {
-                    x: 0px;
-                    width: 70px;
-                    background: Theme.accent;
-                    border-radius: 8px;
-                }
-
-                Rectangle {
-                    x: 40px;
-                    width: 70px;
-                    background: Theme.bad;
-                    border-radius: 8px;
-                }
-            }
-        }
+        ClipOpacityAndVisibilityExample { }
     }
 
     Demo {
         title: "Transforms";
         feature: "transform-rotation, transform-scale(-x/-y), transform-origin";
-        HorizontalLayout {
-            spacing: 12px;
-            rotation := Slider {
-                minimum: -180;
-                maximum: 180;
-                value: 20;
-            }
+        source: "examples/shapes/transforms.slint";
 
-            scale := Slider {
-                minimum: 0.4;
-                maximum: 1.6;
-                value: 1;
-            }
-
-            corner-origin := Switch {
-                text: "origin at top-left";
-            }
-        }
-
-        HorizontalLayout {
-            padding: 30px;
-            spacing: 70px;
-            alignment: start;
-            Rectangle {
-                width: 90px;
-                height: 60px;
-                border-width: 1px;
-                border-color: Theme.hairline;
-                Rectangle {
-                    background: Theme.accent;
-                    border-radius: 6px;
-                    transform-rotation: rotation.value * 1deg;
-                    transform-scale: scale.value;
-                    transform-origin: corner-origin.checked ? { x: 0px, y: 0px } : { x: self.width / 2, y: self.height / 2 };
-                    Text {
-                        text: "rotate + scale";
-                        color: white;
-                        font-size: 11px;
-                    }
-                }
-            }
-
-            Rectangle {
-                width: 90px;
-                height: 60px;
-                border-width: 1px;
-                border-color: Theme.hairline;
-                Rectangle {
-                    background: Theme.accent-2;
-                    border-radius: 6px;
-                    // Independent factors per axis; a negative factor mirrors.
-                    transform-scale-x: -scale.value;
-                    transform-scale-y: 1;
-                    Text {
-                        text: "mirrored";
-                        color: white;
-                        font-size: 11px;
-                    }
-                }
-            }
-        }
+        TransformsExample { }
     }
 
     Demo {
         title: "Position and stacking";
         feature: "x, y, width, height, z (dynamic since 1.18), absolute-position";
-        raise := Switch {
-            text: "raise the blue card (z: 1)";
-        }
+        source: "examples/shapes/position-and-stacking.slint";
 
-        Rectangle {
-            height: 90px;
-            blue := Rectangle {
-                x: 20px;
-                y: 10px;
-                width: 120px;
-                height: 60px;
-                // Siblings are re-sorted at run time when z changes.
-                z: raise.checked ? 1 : 0;
-                background: Theme.accent;
-                border-radius: 8px;
-                drop-shadow-blur: 6px;
-                drop-shadow-color: #00000080;
-            }
-
-            Rectangle {
-                x: 80px;
-                y: 25px;
-                width: 120px;
-                height: 60px;
-                background: Theme.warm;
-                border-radius: 8px;
-                drop-shadow-blur: 6px;
-                drop-shadow-color: #00000080;
-            }
-
-            Text {
-                x: 220px;
-                y: 30px;
-                text: "blue card: x \{blue.x / 1px}, y \{blue.y / 1px}; in the window at (\{Math.round(blue.absolute-position.x / 1px)}, \{Math.round(blue.absolute-position.y / 1px)})";
-            }
-        }
+        PositionAndStackingExample { }
     }
 }

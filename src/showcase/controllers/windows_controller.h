@@ -9,8 +9,9 @@
 
 namespace showcase {
 
-/// Backs the "Windows and menus" page: additional top-level windows, a dialog,
-/// the system tray icon, window geometry and snapshots.
+/// Implements the globals of examples/windows/: WindowInfo (window geometry),
+/// ExtraWindows (more top-level windows and a dialog), TrayControl (the system
+/// tray icon) and Snapshot.
 class WindowsController
 {
 public:

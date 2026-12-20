@@ -1,0 +1,29 @@
+// String functions: case, length, prefix and suffix tests, replacement.
+
+import { LineEdit } from "std-widgets.slint";
+
+export component StringsExample inherits VerticalLayout {
+    property <string> sample: "Slint 1.19";
+
+    spacing: 4px;
+
+    LineEdit {
+        text <=> root.sample;
+    }
+
+    Text {
+        text: "upper / lower: \{root.sample.to-uppercase()} / \{root.sample.to-lowercase()}";
+    }
+
+    Text {
+        text: "character-count: \{root.sample.character-count}, is-empty: \{root.sample.is-empty ? "yes" : "no"}";
+    }
+
+    Text {
+        text: "starts-with(\"Slint\"): \{root.sample.starts-with("Slint") ? "yes" : "no"}, ends-with(\"19\"): \{root.sample.ends-with("19") ? "yes" : "no"}";
+    }
+
+    Text {
+        text: "replace-all(\"i\", \"!\"): \{root.sample.replace-all("i", "!")}";
+    }
+}

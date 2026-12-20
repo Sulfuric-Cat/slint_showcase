@@ -1,0 +1,123 @@
+// Functions, callbacks and globals.
+//
+// A global is a singleton shared by every component. Export it from your main
+// .slint file and C++ reaches it with `app->global<Counter>()`.
+// `Stepper` shows a component's API: properties with a direction, callbacks
+// with arguments and a return value, functions, and a deprecated alias.
+
+import { Button } from "std-widgets.slint";
+
+export global Counter {
+    in-out property <int> value: 3;
+    out property <bool> is-even: Math.mod(self.value, 2) == 0;
+
+    public function add(by: int) {
+        self.value += by;
+    }
+
+    // `pure` promises no side effects, so bindings may call it.
+    public pure function squared() -> int {
+        self.value * self.value
+    }
+}
+
+component Stepper {
+    // in: set by the user of the component. out: set by the component.
+    // in-out: both. Without a direction a property is private.
+    in property <string> label: "Value";
+    in property <int> step: 1;
+    in-out property <int> value;
+    out property <bool> at-zero: self.value == 0;
+    property <int> clicks;
+
+    callback changed-by(delta: int);
+    pure callback format(value: int) -> string;
+    format(v) => {
+        return "\{v}";
+    }
+
+    // Users of `amount` get a compiler warning with this message.
+    @deprecated("Use 'value' instead") in-out property <int> amount <=> value;
+
+    function bump(delta: int) {
+        self.value += delta;
+        self.clicks += 1;
+        self.changed-by(delta);
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+
+        Text {
+            text: root.label;
+            vertical-alignment: center;
+            min-width: 60px;
+        }
+
+        Button {
+            text: "-";
+            clicked => {
+                root.bump(-root.step);
+            }
+        }
+
+        Text {
+            text: root.format(root.value);
+            vertical-alignment: center;
+            min-width: 40px;
+            horizontal-alignment: center;
+        }
+
+        Button {
+            text: "+";
+            clicked => {
+                root.bump(root.step);
+            }
+        }
+
+        Text {
+            text: "\{root.clicks} clicks";
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component FunctionsCallbacksAndGlobalsExample inherits VerticalLayout {
+    property <string> last-change: "nothing yet";
+
+    spacing: 8px;
+
+    Stepper {
+        label: "Counter";
+        // Every user of the global sees the same value.
+        value <=> Counter.value;
+        // A handler for a callback that returns a value.
+        format(v) => {
+            return v < 0 ? "(\{-v})" : "#\{v}";
+        }
+        changed-by(delta) => {
+            root.last-change = "changed-by(\{delta})";
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+
+        Button {
+            text: "Counter.add(10)";
+            clicked => {
+                Counter.add(10);
+            }
+        }
+
+        Text {
+            vertical-alignment: center;
+            text: "Counter.squared() = \{Counter.squared()}, \{Counter.is-even ? "even" : "odd"}";
+        }
+    }
+
+    Text {
+        text: "last callback: \{root.last-change}";
+    }
+}

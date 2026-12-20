@@ -1,0 +1,32 @@
+// GroupBox.
+// Uses: title, enabled.
+
+import { CheckBox, GroupBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+export component GroupBoxExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        enable-group := CheckBox {
+            text: "enabled";
+            checked: true;
+        }
+
+        GroupBox {
+            title: "Options";
+            enabled: enable-group.checked;
+            VerticalBox {
+                CheckBox {
+                    text: "First option";
+                    enabled: enable-group.checked;
+                }
+
+                CheckBox {
+                    text: "Second option";
+                    enabled: enable-group.checked;
+                }
+            }
+        }
+    }
+}

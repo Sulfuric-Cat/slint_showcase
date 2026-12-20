@@ -1,0 +1,56 @@
+// StandardListView.
+// Uses: current-item, set-current-item(), current-item-changed.
+
+import { Button, HorizontalBox, StandardListView, VerticalBox } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component StandardListViewExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        std-list := StandardListView {
+            height: 130px;
+            model: [
+                { text: "Winit" },
+                { text: "Qt" },
+                { text: "LinuxKMS" },
+                { text: "Android" },
+                { text: "iOS" },
+                { text: "Custom platform (see the GLFW page)" },
+            ];
+            current-item: 0;
+        }
+
+        VerticalBox {
+            padding: 0px;
+            alignment: start;
+            Chip {
+                text: "current-item: \{std-list.current-item}";
+            }
+
+            Button {
+                text: "set-current-item(3)";
+                clicked => {
+                    std-list.set-current-item(3);
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,78 @@
+// Color functions and color spaces: brighter, darker, mix, with-alpha,
+// transparentize, hsv(), oklch(), rgb(), and reading a color's components.
+
+import { Slider } from "std-widgets.slint";
+
+component Swatch inherits Rectangle {
+    in property <string> label;
+
+    min-width: 64px;
+    height: 28px;
+    border-radius: 4px;
+
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}
+
+export component ColorsExample inherits VerticalLayout {
+    property <color> base: hsv(hue.value, 0.75, 0.9);
+
+    spacing: 8px;
+
+    hue := Slider {
+        minimum: 0;
+        maximum: 360;
+        value: 210;
+    }
+
+    HorizontalLayout {
+        spacing: 6px;
+
+        Swatch {
+            label: "base";
+            background: root.base;
+        }
+
+        Swatch {
+            label: "brighter";
+            background: root.base.brighter(0.5);
+        }
+
+        Swatch {
+            label: "darker";
+            background: root.base.darker(0.5);
+        }
+
+        Swatch {
+            label: "mix";
+            background: root.base.mix(Colors.orange, 0.5);
+        }
+
+        Swatch {
+            label: "with-alpha";
+            background: root.base.with-alpha(0.35);
+        }
+
+        Swatch {
+            label: "transparentize";
+            background: root.base.transparentize(0.6);
+        }
+
+        Swatch {
+            label: "oklch";
+            background: oklch(0.7, 0.15, hue.value);
+        }
+
+        Swatch {
+            label: "rgb()";
+            background: rgb(34, 197, 94);
+        }
+    }
+
+    Text {
+        text: "red \{root.base.red}, green \{root.base.green}, blue \{root.base.blue}, hue \{Math.round(root.base.to-hsv().hue)} deg";
+    }
+}

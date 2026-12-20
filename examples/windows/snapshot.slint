@@ -1,0 +1,41 @@
+// A snapshot of the window: C++ calls slint::Window::take_snapshot(), which
+// returns a slint::SharedPixelBuffer, and shows it as a slint::Image.
+// C++ side: take_snapshot() in src/showcase/controllers/windows_controller.cpp.
+
+import { Button, HorizontalBox, Palette } from "std-widgets.slint";
+
+export global Snapshot {
+    callback take();
+    in property <image> image;
+}
+
+export component SnapshotExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        VerticalLayout {
+            alignment: start;
+            Button {
+                text: "Take snapshot";
+                clicked => {
+                    Snapshot.take();
+                }
+            }
+        }
+
+        Rectangle {
+            width: 320px;
+            height: 200px;
+            border-width: 1px;
+            border-color: Palette.border;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: Snapshot.image;
+                image-fit: contain;
+            }
+        }
+    }
+}

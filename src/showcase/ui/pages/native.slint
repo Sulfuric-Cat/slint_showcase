@@ -1,315 +1,64 @@
 // Calling into C++ and back: threads, timers, pixel buffers, images, colours,
 // structs, enums, styled text and keys created from C++.
+// Each card shows one file of examples/.
 
-import { Button, Slider, SpinBox, Switch, LineEdit, ProgressIndicator, HorizontalBox, VerticalBox } from "std-widgets.slint";
-import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
-
-export enum WorkState { idle, running, finished, cancelled }
-
-export struct FractalView {
-    center-x: float = -0.6,
-    center-y: float,
-    zoom: float = 1,
-    iterations: int = 120,
-}
-
-export struct BuildInfo {
-    slint-version: string,
-    compiler: string,
-    build-type: string,
-    backend: string,
-    features: [string],
-}
-
-// Implemented in src/showcase/controllers/native_controller.cpp.
-export global Native {
-    in property <BuildInfo> build;
-
-    // A worker thread reporting back with slint::invoke_from_event_loop().
-    callback start-work();
-    callback cancel-work();
-    in property <WorkState> work-state;
-    in property <float> work-progress;
-    in property <string> work-result: "not started";
-
-    // slint::Timer owned by C++.
-    callback set-clock-running(running: bool);
-    in property <string> clock: "--:--:--";
-    in property <int> clock-ticks;
-
-    // slint::SharedPixelBuffer<Rgba8Pixel> rendered in C++ and shown as an image.
-    callback render-fractal(view: FractalView, width: int, height: int);
-    in property <image> fractal;
-    in property <string> fractal-info;
-
-    // slint::Image::load_from_data() and load_from_path().
-    callback load-image();
-    in property <image> loaded-image;
-    in property <string> loaded-image-info: "nothing loaded";
-
-    // Pure callbacks may be called from bindings.
-    pure callback contrast-color(background: color) -> color;
-    pure callback describe-color(c: color) -> string;
-    pure callback parse-markdown(source: string) -> styled-text;
-    pure callback keys-from-parts(parts: [string]) -> keys;
-    pure callback format-bytes(bytes: float) -> string;
-}
+import { Page, Demo } from "../common/kit.slint";
+import { BuildInformationExample } from "@examples/cpp/build-information.slint";
+import { WorkerThreadExample } from "@examples/cpp/worker-thread.slint";
+import { CppTimerExample } from "@examples/cpp/timer.slint";
+import { PixelBuffersExample } from "@examples/cpp/pixel-buffers.slint";
+import { LoadImagesExample } from "@examples/cpp/load-images.slint";
+import { ValuesFromCppExample } from "@examples/cpp/values-from-cpp.slint";
 
 export component NativePage inherits Page {
     title: "C++ integration";
     summary: "Generated C++ API: properties, callbacks, globals, structs and enums; threads and timers; images from pixel buffers; colours, styled text and keys built in C++.";
 
-    property <FractalView> view;
-    property <color> picked: hsv(hue.value, 0.7, 0.85);
-
-    function redraw() {
-        Native.render-fractal(root.view, 360, 220);
-    }
-
-    init => {
-        self.redraw();
-    }
-
     Demo {
         title: "Build information";
         feature: "struct with an array field, set from C++ through a global";
-        Row {
-            name: "Slint";
-            value: Native.build.slint-version;
-        }
+        source: "examples/cpp/build-information.slint";
 
-        Row {
-            name: "C++ compiler";
-            value: "\{Native.build.compiler} (\{Native.build.build-type})";
-        }
-
-        Row {
-            name: "Backend";
-            value: Native.build.backend;
-        }
-
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            Text {
-                text: "Features";
-                color: Theme.muted;
-                min-width: 150px;
-                vertical-alignment: center;
-            }
-
-            for feature in Native.build.features: Chip {
-                text: feature;
-            }
-        }
+        BuildInformationExample { }
     }
 
     Demo {
         title: "Worker thread";
         feature: "std::thread + slint::invoke_from_event_loop(), enum property";
-        HorizontalBox {
-            padding: 0px;
-            Button {
-                text: "Start";
-                enabled: Native.work-state != WorkState.running;
-                clicked => {
-                    Native.start-work();
-                }
-            }
+        source: "examples/cpp/worker-thread.slint";
 
-            Button {
-                text: "Cancel";
-                enabled: Native.work-state == WorkState.running;
-                clicked => {
-                    Native.cancel-work();
-                }
-            }
-
-            ProgressIndicator {
-                horizontal-stretch: 1;
-                progress: Native.work-progress;
-            }
-
-            Chip {
-                text: Native.work-state == WorkState.running ? "running" : Native.work-state == WorkState.finished ? "finished" : Native.work-state == WorkState.cancelled ? "cancelled" : "idle";
-                tint: Native.work-state == WorkState.finished ? Theme.good : Native.work-state == WorkState.cancelled ? Theme.bad : Theme.accent;
-            }
-        }
-
-        Row {
-            name: "result";
-            value: Native.work-result;
-        }
+        WorkerThreadExample { }
     }
 
     Demo {
         title: "slint::Timer";
         feature: "slint::Timer (repeated) driven from C++";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Switch {
-                text: "Clock running";
-                checked: true;
-                toggled => {
-                    Native.set-clock-running(self.checked);
-                }
-            }
+        source: "examples/cpp/timer.slint";
 
-            Text {
-                text: Native.clock;
-                font-family: "JetBrains Mono";
-                font-size: 20px;
-                vertical-alignment: center;
-            }
-
-            Chip {
-                text: "\{Native.clock-ticks} ticks";
-            }
-        }
+        CppTimerExample { }
     }
 
     Demo {
         title: "Pixel buffers";
-        feature: "slint::SharedPixelBuffer<Rgba8Pixel> → slint::Image, struct argument";
-        HorizontalBox {
-            padding: 0px;
-            Rectangle {
-                width: 360px;
-                height: 220px;
-                border-radius: 6px;
-                clip: true;
-                Image {
-                    width: 100%;
-                    height: 100%;
-                    source: Native.fractal;
-                }
+        feature: "slint::SharedPixelBuffer<Rgba8Pixel> -> slint::Image, struct argument";
+        source: "examples/cpp/pixel-buffers.slint";
 
-                TouchArea {
-                    // Click to re-centre; scroll to zoom.
-                    clicked => {
-                        root.view.center-x += (self.mouse-x / self.width - 0.5) * 3.5 / root.view.zoom;
-                        root.view.center-y += (self.mouse-y / self.height - 0.5) * 2.2 / root.view.zoom;
-                        root.redraw();
-                    }
-                    scroll-event(event) => {
-                        root.view.zoom = Math.clamp(root.view.zoom * (event.delta-y > 0 ? 1.25 : 0.8), 0.5, 20000);
-                        root.redraw();
-                        return accept;
-                    }
-                }
-            }
-
-            VerticalBox {
-                padding: 0px;
-                alignment: start;
-                Text {
-                    text: "Click to centre, scroll to zoom. The image is computed in C++.";
-                    wrap: word-wrap;
-                }
-
-                HorizontalBox {
-                    padding: 0px;
-                    Text {
-                        text: "Iterations";
-                        vertical-alignment: center;
-                    }
-
-                    SpinBox {
-                        minimum: 20;
-                        maximum: 2000;
-                        step-size: 40;
-                        value: root.view.iterations;
-                        edited(value) => {
-                            root.view.iterations = value;
-                            root.redraw();
-                        }
-                    }
-                }
-
-                Button {
-                    text: "Reset view";
-                    clicked => {
-                        root.view = { };
-                        root.redraw();
-                    }
-                }
-
-                Text {
-                    text: Native.fractal-info;
-                    color: Theme.muted;
-                    wrap: word-wrap;
-                }
-            }
-        }
+        PixelBuffersExample { }
     }
 
     Demo {
         title: "Loading images at run time";
         feature: "slint::Image::load_from_data(), load_from_path(), Image::path(), to_rgba8()";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "Load in C++";
-                clicked => {
-                    Native.load-image();
-                }
-            }
+        source: "examples/cpp/load-images.slint";
 
-            Image {
-                width: 64px;
-                height: 64px;
-                source: Native.loaded-image;
-            }
-
-            Text {
-                text: Native.loaded-image-info;
-                vertical-alignment: center;
-                wrap: word-wrap;
-            }
-        }
+        LoadImagesExample { }
     }
 
     Demo {
-        title: "Colours, styled text and keys from C++";
+        title: "Colors, styled text and keys from C++";
         feature: "slint::Color, slint::StyledText::from_markdown(), slint::Keys::from_parts()";
-        hue := Slider {
-            minimum: 0;
-            maximum: 360;
-            value: 265;
-        }
+        source: "examples/cpp/values-from-cpp.slint";
 
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Rectangle {
-                width: 220px;
-                height: 40px;
-                border-radius: 6px;
-                background: root.picked;
-                Text {
-                    text: Native.describe-color(root.picked);
-                    // A pure callback used inside a binding: C++ picks black or white.
-                    color: Native.contrast-color(root.picked);
-                }
-            }
-
-            Chip {
-                text: "Keys::from_parts → \{Native.keys-from-parts(["Control", "Shift", "P"]).to-string()}";
-            }
-
-            Chip {
-                text: "std::format → \{Native.format-bytes(hue.value * 1000000)}";
-            }
-        }
-
-        markdown := LineEdit {
-            text: "Markdown parsed **at run time** in *C++*: `StyledText::from_markdown()`";
-        }
-
-        StyledText {
-            text: Native.parse-markdown(markdown.text);
-        }
+        ValuesFromCppExample { }
     }
 }

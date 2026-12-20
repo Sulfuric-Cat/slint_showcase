@@ -1,0 +1,32 @@
+// Properties and reactive bindings: the rectangle's width follows the slider,
+// and the text follows the rectangle. No code updates them.
+
+import { Slider } from "std-widgets.slint";
+
+export component PropertiesAndBindingsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    size-slider := Slider {
+        minimum: 20;
+        maximum: 160;
+        value: 80;
+    }
+
+    HorizontalLayout {
+        spacing: 12px;
+        alignment: start;
+
+        square := Rectangle {
+            width: size-slider.value * 1px;
+            height: 40px;
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+
+        Text {
+            vertical-alignment: center;
+            // Dividing a length by 1px gives a plain number.
+            text: "width = \{Math.round(square.width / 1px)}px, area = \{Math.round(square.width * square.height / 1px / 1px)}";
+        }
+    }
+}

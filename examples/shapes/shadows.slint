@@ -1,0 +1,61 @@
+// Shadows.
+// Uses: drop-shadow-* (offset, blur, spread, color), inner-shadow-*.
+
+import { Slider } from "std-widgets.slint";
+
+component Swatch inherits Rectangle {
+    in property <string> label;
+    in property <brush> label-color: white;
+
+    min-width: 96px;
+    height: 72px;
+    border-radius: 8px;
+    Text {
+        text: root.label;
+        color: root.label-color;
+        font-size: 11px;
+        font-weight: 600;
+    }
+}
+
+export component ShadowsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    blur := Slider {
+        minimum: 0;
+        maximum: 30;
+        value: 12;
+    }
+
+    HorizontalLayout {
+        spacing: 28px;
+        padding: 16px;
+        alignment: start;
+        Swatch {
+            label: "drop-shadow";
+            background: #3b82f6;
+            drop-shadow-blur: blur.value * 1px;
+            drop-shadow-offset-x: 4px;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-color: #000000a0;
+        }
+
+        Swatch {
+            label: "spread (glow)";
+            background: #8b5cf6;
+            drop-shadow-blur: blur.value * 1px;
+            drop-shadow-spread: 4px;
+            drop-shadow-color: #8b5cf6;
+        }
+
+        Swatch {
+            label: "inner-shadow";
+            label-color: #1e293b;
+            background: #e2e8f0;
+            inner-shadow-blur: blur.value * 1px;
+            inner-shadow-offset-x: 3px;
+            inner-shadow-offset-y: 3px;
+            inner-shadow-color: #000000c0;
+        }
+    }
+}

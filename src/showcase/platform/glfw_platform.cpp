@@ -2,7 +2,10 @@
 
 #include "showcase/gl/shader.h"
 
+// glad before GLFW: GLFW would otherwise pull in the system's OpenGL header,
+// which glad refuses to follow. (The build also defines GLFW_INCLUDE_NONE.)
 #include <glad/gl.h>
+
 #include <GLFW/glfw3.h>
 
 #include <slint-platform.h>
@@ -136,6 +139,20 @@ std::optional<std::u8string_view> special_key(int key)
     }
 }
 
+slint::PointerEventButton pointer_button(int glfw_button)
+{
+    switch (glfw_button) {
+    case GLFW_MOUSE_BUTTON_LEFT:
+        return slint::PointerEventButton::Left;
+    case GLFW_MOUSE_BUTTON_RIGHT:
+        return slint::PointerEventButton::Right;
+    case GLFW_MOUSE_BUTTON_MIDDLE:
+        return slint::PointerEventButton::Middle;
+    default:
+        return slint::PointerEventButton::Other;
+    }
+}
+
 /// UTF-8 encoding of one Unicode code point.
 std::string utf8(unsigned int code_point)
 {
@@ -201,9 +218,7 @@ private:
 
     GlfwPlatform &platform_;
     GLFWwindow *window_ = nullptr;
-    slint::platform::SoftwareRenderer renderer_ {
-        slint::platform::SoftwareRenderer::RepaintBufferType::ReusedBuffer
-    };
+    slint::platform::SoftwareRenderer renderer_ { slint::platform::SoftwareRenderer::RepaintBufferType::ReusedBuffer };
 
     // The frame rendered by Slint, and the texture it is uploaded to.
     std::vector<slint::Rgb8Pixel> pixels_;
@@ -336,7 +351,8 @@ private:
 
 // --- GlfwWindowAdapter ---------------------------------------------------------
 
-GlfwWindowAdapter::GlfwWindowAdapter(GlfwPlatform &platform) : platform_(platform)
+GlfwWindowAdapter::GlfwWindowAdapter(GlfwPlatform &platform)
+    : platform_(platform)
 {
     glfwDefaultWindowHints();
     glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
@@ -402,12 +418,8 @@ bool GlfwWindowAdapter::create_gl_resources()
 
 void GlfwWindowAdapter::install_callbacks()
 {
-    glfwSetFramebufferSizeCallback(window_, [](GLFWwindow *window, int, int) {
-        from(window)->sync_geometry();
-    });
-    glfwSetWindowContentScaleCallback(window_, [](GLFWwindow *window, float, float) {
-        from(window)->sync_geometry();
-    });
+    glfwSetFramebufferSizeCallback(window_, [](GLFWwindow *window, int, int) { from(window)->sync_geometry(); });
+    glfwSetWindowContentScaleCallback(window_, [](GLFWwindow *window, float, float) { from(window)->sync_geometry(); });
     glfwSetWindowRefreshCallback(window_, [](GLFWwindow *window) {
         // Sent while the user resizes the window, when the event loop is
         // blocked on some systems: paint right away.
@@ -435,19 +447,15 @@ void GlfwWindowAdapter::install_callbacks()
     });
     glfwSetMouseButtonCallback(window_, [](GLFWwindow *window, int button, int action, int) {
         auto *adapter = from(window);
-        const auto slint_button = button == GLFW_MOUSE_BUTTON_LEFT ? slint::PointerEventButton::Left
-                : button == GLFW_MOUSE_BUTTON_RIGHT ? slint::PointerEventButton::Right
-                : button == GLFW_MOUSE_BUTTON_MIDDLE ? slint::PointerEventButton::Middle
-                                                     : slint::PointerEventButton::Other;
         if (action == GLFW_PRESS)
-            adapter->window().dispatch_pointer_press_event(adapter->logical_cursor(), slint_button);
+            adapter->window().dispatch_pointer_press_event(adapter->logical_cursor(), pointer_button(button));
         else
-            adapter->window().dispatch_pointer_release_event(adapter->logical_cursor(), slint_button);
+            adapter->window().dispatch_pointer_release_event(adapter->logical_cursor(), pointer_button(button));
     });
     glfwSetScrollCallback(window_, [](GLFWwindow *window, double dx, double dy) {
         auto *adapter = from(window);
-        adapter->window().dispatch_pointer_scroll_event(adapter->logical_cursor(), static_cast<float>(dx) * wheel_step,
-                                                     static_cast<float>(dy) * wheel_step);
+        adapter->window().dispatch_pointer_scroll_event(
+            adapter->logical_cursor(), static_cast<float>(dx) * wheel_step, static_cast<float>(dy) * wheel_step);
     });
     glfwSetKeyCallback(window_, [](GLFWwindow *window, int key, int scancode, int action, int mods) {
         from(window)->on_key(key, scancode, action, mods);
@@ -498,8 +506,8 @@ float GlfwWindowAdapter::pixels_per_screen_unit() const
     glfwGetWindowSize(window_, &window_width, &window_height);
     glfwGetFramebufferSize(window_, &framebuffer_width, &framebuffer_height);
     return window_width > 0 && framebuffer_width > 0
-            ? static_cast<float>(framebuffer_width) / static_cast<float>(window_width)
-            : 1.0f;
+        ? static_cast<float>(framebuffer_width) / static_cast<float>(window_width)
+        : 1.0f;
 }
 
 float GlfwWindowAdapter::scale_factor() const
@@ -514,7 +522,7 @@ slint::LogicalPosition GlfwWindowAdapter::logical_cursor() const
     // GLFW reports the cursor in screen coordinates.
     const float to_logical = pixels_per_screen_unit() / scale_factor();
     return slint::LogicalPosition(
-            { static_cast<float>(cursor_x_) * to_logical, static_cast<float>(cursor_y_) * to_logical });
+        { static_cast<float>(cursor_x_) * to_logical, static_cast<float>(cursor_y_) * to_logical });
 }
 
 void GlfwWindowAdapter::sync_geometry()
@@ -525,7 +533,7 @@ void GlfwWindowAdapter::sync_geometry()
     const float scale = scale_factor();
     window().dispatch_scale_factor_change_event(scale);
     window().dispatch_resize_event(
-            slint::LogicalSize({ static_cast<float>(width) / scale, static_cast<float>(height) / scale }));
+        slint::LogicalSize({ static_cast<float>(width) / scale, static_cast<float>(height) / scale }));
     needs_redraw_ = true;
 }
 
@@ -547,7 +555,7 @@ void GlfwWindowAdapter::set_visible(bool visible)
         if (preferred_size_.width > 0 && preferred_size_.height > 0) {
             const float scale = scale_factor();
             set_size(slint::PhysicalSize({ static_cast<uint32_t>(std::lround(preferred_size_.width * scale)),
-                                           static_cast<uint32_t>(std::lround(preferred_size_.height * scale)) }));
+                static_cast<uint32_t>(std::lround(preferred_size_.height * scale)) }));
         }
     }
     glfwShowWindow(window_);
@@ -567,7 +575,8 @@ slint::PhysicalSize GlfwWindowAdapter::size()
     int width = 0, height = 0;
     if (window_ != nullptr)
         glfwGetFramebufferSize(window_, &width, &height);
-    return slint::PhysicalSize({ static_cast<uint32_t>(std::max(0, width)), static_cast<uint32_t>(std::max(0, height)) });
+    return slint::PhysicalSize(
+        { static_cast<uint32_t>(std::max(0, width)), static_cast<uint32_t>(std::max(0, height)) });
 }
 
 void GlfwWindowAdapter::set_size(slint::PhysicalSize size)
@@ -576,7 +585,7 @@ void GlfwWindowAdapter::set_size(slint::PhysicalSize size)
         return;
     const float ratio = pixels_per_screen_unit();
     glfwSetWindowSize(window_, static_cast<int>(std::lround(static_cast<float>(size.width) / ratio)),
-                      static_cast<int>(std::lround(static_cast<float>(size.height) / ratio)));
+        static_cast<int>(std::lround(static_cast<float>(size.height) / ratio)));
 }
 
 void GlfwWindowAdapter::set_position(slint::PhysicalPosition position)
@@ -585,7 +594,7 @@ void GlfwWindowAdapter::set_position(slint::PhysicalPosition position)
         return;
     const float ratio = pixels_per_screen_unit();
     glfwSetWindowPos(window_, static_cast<int>(std::lround(static_cast<float>(position.x) / ratio)),
-                     static_cast<int>(std::lround(static_cast<float>(position.y) / ratio)));
+        static_cast<int>(std::lround(static_cast<float>(position.y) / ratio)));
 }
 
 void GlfwWindowAdapter::update_window_properties(const WindowProperties &properties)
@@ -604,9 +613,9 @@ void GlfwWindowAdapter::update_window_properties(const WindowProperties &propert
                                                      : GLFW_DONT_CARE;
     };
     glfwSetWindowSizeLimits(window_, constraints.min ? screen(constraints.min->width) : GLFW_DONT_CARE,
-                            constraints.min ? screen(constraints.min->height) : GLFW_DONT_CARE,
-                            constraints.max ? screen(constraints.max->width) : GLFW_DONT_CARE,
-                            constraints.max ? screen(constraints.max->height) : GLFW_DONT_CARE);
+        constraints.min ? screen(constraints.min->height) : GLFW_DONT_CARE,
+        constraints.max ? screen(constraints.max->width) : GLFW_DONT_CARE,
+        constraints.max ? screen(constraints.max->height) : GLFW_DONT_CARE);
 
     if (properties.is_fullscreen() != fullscreen_) {
         fullscreen_ = properties.is_fullscreen();
@@ -623,7 +632,7 @@ void GlfwWindowAdapter::update_window_properties(const WindowProperties &propert
         else if (properties.is_maximized())
             glfwMaximizeWindow(window_);
         else if (glfwGetWindowAttrib(window_, GLFW_MAXIMIZED) == GLFW_TRUE
-                 || glfwGetWindowAttrib(window_, GLFW_ICONIFIED) == GLFW_TRUE)
+            || glfwGetWindowAttrib(window_, GLFW_ICONIFIED) == GLFW_TRUE)
             glfwRestoreWindow(window_);
     }
 }
@@ -692,9 +701,8 @@ void GlfwWindowAdapter::render_if_needed()
 
 bool install_glfw_platform(std::string &error)
 {
-    glfwSetErrorCallback([](int code, const char *description) {
-        std::fprintf(stderr, "GLFW error %d: %s\n", code, description);
-    });
+    glfwSetErrorCallback(
+        [](int code, const char *description) { std::fprintf(stderr, "GLFW error %d: %s\n", code, description); });
     if (glfwInit() != GLFW_TRUE) {
         error = "GLFW could not be initialised (is a display available?)";
         return false;

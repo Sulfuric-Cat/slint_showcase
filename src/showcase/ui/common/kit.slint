@@ -1,5 +1,5 @@
-// Building blocks shared by all pages: a scrollable page frame, a titled demo
-// card and a few small helpers.
+// The frame of every page: a header, a scrollable column, and the card that
+// holds one example. The examples themselves live in examples/ and use none of this.
 
 import { Palette, ScrollView } from "std-widgets.slint";
 
@@ -80,6 +80,8 @@ export component FixedPage {
 export component Demo inherits Rectangle {
     in property <string> title;
     in property <string> feature;
+    // The file in examples/ that the card shows.
+    in property <string> source;
 
     background: Theme.card;
     border-radius: Theme.radius;
@@ -114,28 +116,17 @@ export component Demo inherits Rectangle {
         }
 
         @children
+
+        if root.source != "": Text {
+            text: root.source;
+            font-size: 11px;
+            color: Theme.muted;
+            horizontal-alignment: right;
+        }
     }
 }
 
-// Small rounded label, used for values and tags.
-export component Chip inherits Rectangle {
-    in property <string> text;
-    in property <brush> tint: Theme.accent;
-
-    background: root.tint.with-alpha(0.18);
-    border-radius: self.height / 2;
-    min-width: label.preferred-width + 16px;
-    min-height: label.preferred-height + 6px;
-    horizontal-stretch: 0;
-    vertical-stretch: 0;
-
-    label := Text {
-        text: root.text;
-        font-size: 12px;
-    }
-}
-
-// "name   value" line.
+// A "name   value" line.
 export component Row inherits HorizontalLayout {
     in property <string> name;
     in property <string> value;
@@ -152,20 +143,5 @@ export component Row inherits HorizontalLayout {
         text: root.value;
         horizontal-stretch: 1;
         wrap: word-wrap;
-    }
-}
-
-// Coloured block used by the layout and shape demos.
-export component Block inherits Rectangle {
-    in property <string> label;
-
-    background: Theme.accent;
-    border-radius: 4px;
-    min-width: 24px;
-    min-height: 24px;
-    Text {
-        text: root.label;
-        color: white;
-        font-size: 11px;
     }
 }

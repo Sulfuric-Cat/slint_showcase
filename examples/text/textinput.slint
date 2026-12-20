@@ -1,0 +1,82 @@
+// TextInput.
+// Uses: selection, input-type, read-only, wrap, edited / accepted.
+
+import { Button, Palette, Switch } from "std-widgets.slint";
+
+export component TextInputExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        password := Switch {
+            text: "password";
+        }
+
+        read-only := Switch {
+            text: "read-only";
+        }
+    }
+
+    Rectangle {
+        height: 34px;
+        border-width: input.has-focus ? 2px : 1px;
+        border-color: input.has-focus ? #3b82f6 : Palette.border;
+        border-radius: 4px;
+        input := TextInput {
+            x: 8px;
+            width: parent.width - 16px;
+            text: "A bare TextInput - style it yourself";
+            vertical-alignment: center;
+            input-type: password.checked ? InputType.password : InputType.text;
+            read-only: read-only.checked;
+            selection-background-color: #8b5cf6;
+            selection-foreground-color: white;
+            accepted => {
+                status.text = "accepted: \{self.text}";
+            }
+            edited => {
+                status.text = "edited (\{self.text.character-count} characters)";
+            }
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Button {
+            text: "select-all()";
+            clicked => {
+                input.focus();
+                input.select-all();
+            }
+        }
+
+        Button {
+            text: "copy()";
+            enabled: input.has-selection;
+            clicked => {
+                input.copy();
+            }
+        }
+
+        Button {
+            text: "paste()";
+            clicked => {
+                input.paste();
+            }
+        }
+
+        Button {
+            text: "undo()";
+            clicked => {
+                input.undo();
+            }
+        }
+
+        status := Text {
+            text: "type, then press Enter";
+            color: Palette.foreground.with-alpha(0.65);
+            vertical-alignment: center;
+        }
+    }
+}

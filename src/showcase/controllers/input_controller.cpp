@@ -10,7 +10,7 @@ void connect_drag_and_drop(const slint::ComponentHandle<ui::AppWindow> &app)
 
     // plain_text() looks through the platform's various "plain text" formats.
     api.on_transfer_to_text(
-            [](const slint::DataTransfer &data) { return data.plain_text().value_or(slint::SharedString()); });
+        [](const slint::DataTransfer &data) { return data.plain_text().value_or(slint::SharedString()); });
 
     api.on_accepts([](const slint::DataTransfer &data) { return data.has_plain_text(); });
 }

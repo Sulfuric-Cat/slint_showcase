@@ -3,6 +3,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <slint-testing.h>
+
 #include <string>
 #include <string_view>
 
@@ -190,28 +192,28 @@ TEST_CASE("the table is sorted by the SortModel in C++", "[models]")
 TEST_CASE("pure callbacks implemented in C++", "[native]")
 {
     Application app(Options {}, testing_backend);
-    const auto &native = app.window()->global<ui::Native>();
+    const auto &values = app.window()->global<ui::CppValues>();
 
-    CHECK(native.invoke_describe_color(slint::Color::from_rgb_uint8(255, 128, 0)) == "#ff8000");
-    CHECK(native.invoke_contrast_color(slint::Color::from_rgb_uint8(250, 250, 250))
-          == slint::Color::from_rgb_uint8(0, 0, 0));
-    CHECK(native.invoke_contrast_color(slint::Color::from_rgb_uint8(10, 10, 60))
-          == slint::Color::from_rgb_uint8(255, 255, 255));
-    CHECK(native.invoke_format_bytes(1'500'000.0f) == "1.5 MB");
+    CHECK(values.invoke_describe_color(slint::Color::from_rgb_uint8(255, 128, 0)) == "#ff8000");
+    CHECK(values.invoke_contrast_color(slint::Color::from_rgb_uint8(250, 250, 250))
+        == slint::Color::from_rgb_uint8(0, 0, 0));
+    CHECK(values.invoke_contrast_color(slint::Color::from_rgb_uint8(10, 10, 60))
+        == slint::Color::from_rgb_uint8(255, 255, 255));
+    CHECK(values.invoke_format_bytes(1'500'000.0f) == "1.5 MB");
 
-    const auto parts = std::make_shared<slint::VectorModel<slint::SharedString>>(
-            std::vector<slint::SharedString> { "Control", "S" });
-    CHECK_FALSE(native.invoke_keys_from_parts(parts).to_string().empty());
+    const auto parts =
+        std::make_shared<slint::VectorModel<slint::SharedString>>(std::vector<slint::SharedString> { "Control", "S" });
+    CHECK_FALSE(values.invoke_keys_from_parts(parts).to_string().empty());
     // Parts that are not a key combination give empty keys instead of failing.
     const auto nonsense = std::make_shared<slint::VectorModel<slint::SharedString>>(
-            std::vector<slint::SharedString> { "NotAModifier", "NotAKey", "Extra" });
-    CHECK(native.invoke_keys_from_parts(nonsense).to_string().empty());
+        std::vector<slint::SharedString> { "NotAModifier", "NotAKey", "Extra" });
+    CHECK(values.invoke_keys_from_parts(nonsense).to_string().empty());
 }
 
 TEST_CASE("build information is published to the UI", "[native]")
 {
     Application app(Options {}, testing_backend);
-    const ui::BuildInfo build = app.window()->global<ui::Native>().get_build();
+    const ui::BuildInfo build = app.window()->global<ui::BuildInformation>().get_build();
 
     CHECK(build.slint_version == SLINT_VERSION_STRING);
     CHECK(build.backend == "testing backend");
@@ -223,28 +225,28 @@ TEST_CASE("build information is published to the UI", "[native]")
 TEST_CASE("rendering the fractal produces an image of the requested size", "[native]")
 {
     Application app(Options {}, testing_backend);
-    const auto &native = app.window()->global<ui::Native>();
+    const auto &fractal = app.window()->global<ui::Fractal>();
 
-    native.invoke_render_fractal(ui::FractalView {}, 48, 32);
-    const auto pixels = native.get_fractal().to_rgba8();
+    fractal.invoke_render(ui::FractalView {}, 48, 32);
+    const auto pixels = fractal.get_image().to_rgba8();
     REQUIRE(pixels.has_value());
     CHECK(pixels->width() == 48);
     CHECK(pixels->height() == 32);
-    CHECK_FALSE(native.get_fractal_info().empty());
+    CHECK_FALSE(fractal.get_info().empty());
 
     // Requests that make no sense leave the previous image in place.
-    native.invoke_render_fractal(ui::FractalView {}, 0, -5);
-    CHECK(native.get_fractal().to_rgba8()->width() == 48);
+    fractal.invoke_render(ui::FractalView {}, 0, -5);
+    CHECK(fractal.get_image().to_rgba8()->width() == 48);
 }
 
 TEST_CASE("images are decoded from memory", "[native]")
 {
     Application app(Options {}, testing_backend);
-    const auto &native = app.window()->global<ui::Native>();
+    const auto &loader = app.window()->global<ui::ImageLoader>();
 
-    native.invoke_load_image();
-    CHECK(std::string_view(native.get_loaded_image_info()).find("load_from_data") != std::string_view::npos);
-    CHECK(native.get_loaded_image() != slint::Image());
+    loader.invoke_load();
+    CHECK(std::string_view(loader.get_info()).find("load_from_data") != std::string_view::npos);
+    CHECK(loader.get_image() != slint::Image());
 }
 
 TEST_CASE("text travels through a data-transfer value", "[drag-and-drop]")
@@ -279,6 +281,28 @@ TEST_CASE("bundled translations can be selected", "[i18n]")
     CHECK(i18n.get_language() == "fr");
     CHECK(showcase::select_language(app.window(), ""));
     CHECK(i18n.get_language() == "en");
+}
+
+TEST_CASE("translated strings are shown in the selected language", "[i18n]")
+{
+    Options options;
+    options.page = 15; // Translations and accessibility
+    Application app(options, testing_backend);
+    auto window = app.window();
+    window->show();
+
+    const auto shown = [&window](std::string_view text) {
+        return !slint::testing::ElementHandle::find_by_accessible_label(window, text).empty();
+    };
+    CHECK(shown("Welcome to the Slint showcase"));
+
+    // The .po files must use the context of the component holding the @tr()
+    // strings, or the English text stays.
+    REQUIRE(showcase::select_language(window, "de"));
+    CHECK(shown("Willkommen in der Slint-Vorf\u00fchrung"));
+    CHECK_FALSE(shown("Welcome to the Slint showcase"));
+
+    window->hide();
 }
 
 TEST_CASE("the playground compiles source at run time", "[playground]")

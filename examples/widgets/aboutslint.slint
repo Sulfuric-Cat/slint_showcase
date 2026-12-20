@@ -1,0 +1,15 @@
+// AboutSlint.
+// Uses: the "Made with Slint" attribution badge.
+
+import { AboutSlint } from "std-widgets.slint";
+
+export component AboutSlintExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        alignment: start;
+        AboutSlint {
+            preferred-height: 110px;
+        }
+    }
+}

@@ -1,0 +1,46 @@
+// A table sorted in C++, and a list whose rows C++ computes on demand.
+//
+// StandardTableView asks to sort through sort-ascending / sort-descending;
+// C++ answers by re-ordering a slint::SortModel. The lazy list is a custom
+// slint::Model subclass with a million rows that stores none of them.
+// C++ side: src/showcase/controllers/models_controller.cpp.
+
+import { ListView, StandardTableView } from "std-widgets.slint";
+
+export global TableStore {
+    // A SortModel over a VectorModel of rows.
+    in property <[[StandardListViewItem]]> rows;
+    callback sort(column: int, ascending: bool);
+    // A custom slint::Model.
+    in property <[string]> lazy-rows;
+}
+
+export component SortableTableExample inherits VerticalLayout {
+    StandardTableView {
+        height: 150px;
+        columns: [
+            { title: "Planet", horizontal-stretch: 1 },
+            { title: "Diameter (km)", horizontal-stretch: 1 },
+            { title: "Day (hours)", horizontal-stretch: 1 },
+            { title: "Year (days)", horizontal-stretch: 1 },
+        ];
+        rows: TableStore.rows;
+        sort-ascending(column) => {
+            TableStore.sort(column, true);
+        }
+        sort-descending(column) => {
+            TableStore.sort(column, false);
+        }
+    }
+}
+
+export component CustomModelExample inherits VerticalLayout {
+    ListView {
+        min-height: 60px;
+        for line in TableStore.lazy-rows: Text {
+            height: 20px;
+            text: line;
+            font-family: "monospace";
+        }
+    }
+}

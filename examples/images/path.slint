@@ -1,0 +1,93 @@
+// Path.
+// Uses: commands (SVG path data), MoveTo / LineTo / ArcTo / CubicTo / QuadraticTo / Close.
+
+import { CheckBox, Palette, Slider } from "std-widgets.slint";
+
+export component PathExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 16px;
+        alignment: start;
+        // SVG path data.
+        Path {
+            width: 110px;
+            height: 110px;
+            commands: "M 50 5 L 61 38 L 97 38 L 68 59 L 79 93 L 50 72 L 21 93 L 32 59 L 3 38 L 39 38 Z";
+            fill: #f59e0b;
+            stroke: #92400e;
+            stroke-width: 2px;
+        }
+
+        // The same idea with path elements, whose coordinates are bindings.
+        Path {
+            width: 110px;
+            height: 110px;
+            viewbox-width: 100;
+            viewbox-height: 100;
+            fill: @linear-gradient(180deg, #60a5fa, #1d4ed8);
+            stroke: #1e3a8a;
+            stroke-width: 2px;
+            MoveTo {
+                x: 10;
+                y: 50;
+            }
+
+            ArcTo {
+                x: 90;
+                y: 50;
+                radius-x: 40;
+                radius-y: 40;
+                sweep: true;
+            }
+
+            QuadraticTo {
+                x: 50;
+                y: 60 + bend.value;
+                control-x: 80;
+                control-y: 90;
+            }
+
+            CubicTo {
+                x: 10;
+                y: 50;
+                control-1-x: 30;
+                control-1-y: 95;
+                control-2-x: 10;
+                control-2-y: 80;
+            }
+
+            Close { }
+        }
+
+        // Two nested squares: the fill rule decides whether the inner one is a hole.
+        Path {
+            width: 110px;
+            height: 110px;
+            commands: "M 5 5 H 95 V 95 H 5 Z M 30 30 H 70 V 70 H 30 Z";
+            fill: #8b5cf6;
+            fill-rule: even-odd.checked ? evenodd : nonzero;
+        }
+
+        VerticalLayout {
+            spacing: 8px;
+            alignment: center;
+            even-odd := CheckBox {
+                text: "fill-rule: evenodd";
+                checked: true;
+            }
+
+            Text {
+                text: "bend the quadratic segment";
+                color: Palette.foreground.with-alpha(0.65);
+            }
+
+            bend := Slider {
+                width: 180px;
+                minimum: -30;
+                maximum: 30;
+                value: 20;
+            }
+        }
+    }
+}

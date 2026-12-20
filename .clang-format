@@ -1,0 +1,28 @@
+# C++ formatting for src/ and tests/. Apply with: clang-format -i <files>
+---
+BasedOnStyle: WebKit
+Standard: c++20
+ColumnLimit: 120
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterFunction: true
+  AfterStruct: true
+  AfterEnum: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+  BeforeLambdaBody: false
+  SplitEmptyFunction: false
+
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: All
+BreakBeforeBinaryOperators: NonAssignment
+Cpp11BracedListStyle: false
+FixNamespaceComments: true
+NamespaceIndentation: None
+PointerAlignment: Right
+SpaceAfterTemplateKeyword: false
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive

@@ -1,5 +1,5 @@
 # Sources follow the Pitchfork layout: everything lives under src/<namespace>/,
-# headers next to their sources, and is included as "showcase/…".
+# headers next to their sources, and is included as "showcase/...".
 
 # --- showcase_core: logic without any UI dependency (unit-tested) ---------------
 

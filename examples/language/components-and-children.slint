@@ -1,0 +1,49 @@
+// Components, inheritance and `@children`: Framed inherits Rectangle and puts
+// whatever its users place inside it where `@children` stands.
+// `root` is the component, `parent` the enclosing element, `self` the element itself.
+
+component Framed inherits Rectangle {
+    in property <string> caption;
+
+    border-width: 2px;
+    border-color: #8b5cf6;
+    border-radius: 6px;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 4px;
+
+        Text {
+            text: root.caption;
+            font-size: 11px;
+            color: #8b5cf6;
+        }
+
+        @children
+    }
+}
+
+export component ComponentsAndChildrenExample inherits HorizontalLayout {
+    spacing: 8px;
+
+    Framed {
+        caption: "Framed inherits Rectangle";
+
+        Text {
+            text: "parent.border-width = \{parent.border-width / 1px}px, self.font-size = \{self.font-size / 1px}px";
+            wrap: word-wrap;
+        }
+    }
+
+    Framed {
+        caption: "Nested";
+
+        Framed {
+            caption: "components compose";
+
+            Text {
+                text: "@children places these elements";
+            }
+        }
+    }
+}

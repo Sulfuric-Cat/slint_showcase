@@ -1,0 +1,146 @@
+// Drawing with OpenGL underneath Slint's scene.
+//
+// The rectangle publishes where it is in the window; C++ draws an animated
+// scene there from a rendering notifier (slint::Window::set_rendering_notifier),
+// then Slint paints this component, whose controls sit over the scene.
+// It needs one of Slint's OpenGL renderers, such as FemtoVG.
+// C++ side: src/showcase/gl/underlay.cpp, with OpenGL loaded by glad 2.
+
+import { HorizontalBox, Palette, Slider, SpinBox, Switch, VerticalBox } from "std-widgets.slint";
+
+export global GlScene {
+    // Set by C++ once the rendering notifier is installed on an OpenGL renderer.
+    in property <bool> supported;
+    in property <string> status: "The OpenGL underlay has not been set up.";
+    in property <int> frames;
+    // The area the scene is drawn into, in window coordinates.
+    in-out property <length> area-x;
+    in-out property <length> area-y;
+    in-out property <length> area-width;
+    in-out property <length> area-height;
+    in-out property <float> speed: 1;
+    in-out property <int> blobs: 5;
+    in-out property <color> tint: #3b82f6;
+    in-out property <bool> paused;
+}
+
+export component OpenGLUnderlayExample inherits VerticalLayout {
+    // Left empty and transparent on purpose: the GL scene shows through here.
+    area := Rectangle {
+        vertical-stretch: 1;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: Palette.border;
+
+        function publish() {
+            GlScene.area-x = self.absolute-position.x;
+            GlScene.area-y = self.absolute-position.y;
+            GlScene.area-width = self.width;
+            GlScene.area-height = self.height;
+        }
+
+        init => {
+            self.publish();
+        }
+        changed absolute-position => {
+            self.publish();
+        }
+        changed width => {
+            self.publish();
+        }
+        changed height => {
+            self.publish();
+        }
+
+        if !GlScene.supported: Text {
+            width: parent.width - 40px;
+            text: GlScene.status;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+        }
+
+        // Ordinary Slint elements composited over the GL scene.
+        if GlScene.supported: Rectangle {
+            x: 16px;
+            y: 16px;
+            width: 300px;
+            height: panel.preferred-height;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: #ffffff40;
+            background: Palette.background.with-alpha(0.72);
+            panel := VerticalBox {
+                Text {
+                    text: "Slint controls over an OpenGL scene";
+                    font-weight: 600;
+                }
+
+                HorizontalBox {
+                    padding: 0px;
+                    Text {
+                        text: "Speed";
+                        vertical-alignment: center;
+                        min-width: 50px;
+                    }
+
+                    Slider {
+                        minimum: 0;
+                        maximum: 4;
+                        value <=> GlScene.speed;
+                    }
+                }
+
+                HorizontalBox {
+                    padding: 0px;
+                    Text {
+                        text: "Hue";
+                        vertical-alignment: center;
+                        min-width: 50px;
+                    }
+
+                    Slider {
+                        minimum: 0;
+                        maximum: 360;
+                        value: 217;
+                        changed(value) => {
+                            GlScene.tint = hsv(value, 0.76, 0.96);
+                        }
+                    }
+                }
+
+                HorizontalBox {
+                    padding: 0px;
+                    Text {
+                        text: "Blobs";
+                        vertical-alignment: center;
+                        min-width: 50px;
+                    }
+
+                    SpinBox {
+                        minimum: 1;
+                        maximum: 8;
+                        value <=> GlScene.blobs;
+                    }
+
+                    Switch {
+                        text: "Paused";
+                        checked <=> GlScene.paused;
+                    }
+                }
+
+                Text {
+                    text: GlScene.status;
+                    font-size: 11px;
+                    color: Palette.foreground.with-alpha(0.65);
+                    wrap: word-wrap;
+                }
+
+                Text {
+                    text: "\{GlScene.frames} frames drawn";
+                    font-size: 11px;
+                    color: Palette.foreground.with-alpha(0.65);
+                }
+            }
+        }
+    }
+}

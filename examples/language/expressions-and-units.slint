@@ -1,0 +1,33 @@
+// Expressions, typed units, the Math namespace and conversions.
+
+export component ExpressionsAndUnitsExample inherits VerticalLayout {
+    property <length> len: 2rem + 8px;
+    property <duration> dur: 1.5s;
+    property <angle> ang: 0.25turn;
+    property <percent> pct: 40%;
+
+    spacing: 4px;
+
+    Text {
+        text: "7 / 2 = \{7 / 2},  Math.floor(7 / 2) = \{Math.floor(7 / 2)},  Math.mod(7, 2) = \{Math.mod(7, 2)}";
+    }
+
+    Text {
+        // The ternary operator; `&&` and `||` short-circuit.
+        text: 4 > 3 && "a" != "b" ? "ternary: the condition holds" : "ternary: it doesn't";
+    }
+
+    Text {
+        // Each unit converts to a plain number by dividing by a unit of its type.
+        text: "2rem + 8px = \{root.len / 1px}px,  1.5s = \{root.dur / 1ms}ms,  0.25turn = \{root.ang / 1deg}deg,  40% = \{root.pct / 100%}";
+    }
+
+    Text {
+        text: "sqrt(2) = \{Math.sqrt(2)},  sin(30deg) = \{Math.sin(30deg)},  clamp(12, 0, 10) = \{Math.clamp(12, 0, 10)},  atan2(1, 1) = \{Math.atan2(1, 1) / 1deg}deg";
+    }
+
+    Text {
+        // Booleans don't convert to strings implicitly, so the ternary picks one.
+        text: "\"3.5\".to-float() * 2 = \{"3.5".to-float() * 2},  \"abc\".is-float() = \{"abc".is-float() ? "true" : "false"}";
+    }
+}

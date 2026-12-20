@@ -1,405 +1,64 @@
 // Input handling: TouchArea, FocusScope, KeyBinding, gesture handlers and
 // drag and drop.
+// Each card shows one file of examples/.
 
-import { Button, CheckBox, LineEdit, HorizontalBox } from "std-widgets.slint";
-import { Page, Demo, Row, Chip, Block, Theme } from "../common/kit.slint";
-
-// `data-transfer` values are opaque in Slint: C++ builds and reads them.
-export global DragDrop {
-    pure callback text-to-transfer(text: string) -> data-transfer;
-    pure callback transfer-to-text(data: data-transfer) -> string;
-    pure callback accepts(data: data-transfer) -> bool;
-}
-
-component CursorCell inherits Rectangle {
-    in property <string> name;
-    in property <MouseCursor> cursor;
-
-    min-width: 84px;
-    height: 26px;
-    border-radius: 4px;
-    background: area.has-hover ? Theme.accent.with-alpha(0.35) : Theme.accent.with-alpha(0.1);
-    Text {
-        text: root.name;
-        font-size: 11px;
-    }
-
-    area := TouchArea {
-        mouse-cursor: root.cursor;
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { TouchAreaExample } from "@examples/input/toucharea.slint";
+import { MouseCursorsExample } from "@examples/input/mouse-cursors.slint";
+import { FocusScopeAndKeyEventsExample } from "@examples/input/focusscope-and-key-events.slint";
+import { KeyBindingExample } from "@examples/input/keybinding.slint";
+import { GesturesExample } from "@examples/input/gestures.slint";
+import { DragAndDropExample } from "@examples/input/drag-and-drop.slint";
 
 export component InputPage inherits Page {
     title: "Input";
     summary: "TouchArea, FocusScope and key events, declarative KeyBinding shortcuts, swipe and pinch gestures, mouse cursors, drag and drop.";
 
-    property <string> pointer-log: "move, click, double-click or scroll inside the box";
-    property <string> key-log: "click the box, then type";
-    property <string> shortcut-log: "focus the box, then press a shortcut";
-    property <int> card: 0;
-    property <[string]> shelf: ["Apple", "Banana", "Cherry", "Date"];
-    property <[string]> basket: [];
-    property <string> drop-log: "drag a fruit into the basket (hold Ctrl to copy)";
-
     Demo {
         title: "TouchArea";
         feature: "has-hover, pressed, mouse-x / -y, clicked, double-clicked, pointer-event, scroll-event";
-        Rectangle {
-            height: 90px;
-            border-radius: 6px;
-            background: touch.pressed ? Theme.accent.with-alpha(0.5) : touch.has-hover ? Theme.accent.with-alpha(0.25) : Theme.accent.with-alpha(0.1);
-            touch := TouchArea {
-                clicked => {
-                    root.pointer-log = "clicked at (\{Math.round(self.mouse-x / 1px)}, \{Math.round(self.mouse-y / 1px)})";
-                }
-                double-clicked => {
-                    root.pointer-log = "double-clicked";
-                }
-                pointer-event(event) => {
-                    if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
-                        root.pointer-log = "right button down" + (event.modifiers.control ? " with Control" : "");
-                    }
-                }
-                scroll-event(event) => {
-                    root.pointer-log = "scrolled by (\{Math.round(event.delta-x / 1px)}, \{Math.round(event.delta-y / 1px)})";
-                    // Accept consumes the event; reject passes it to the parent (here: the page scrolls).
-                    return accept;
-                }
-            }
+        source: "examples/input/toucharea.slint";
 
-            // Follows the pointer.
-            Rectangle {
-                x: touch.mouse-x - self.width / 2;
-                y: touch.mouse-y - self.height / 2;
-                width: 14px;
-                height: 14px;
-                border-radius: 7px;
-                background: Theme.bad;
-                visible: touch.has-hover;
-            }
-
-            Text {
-                text: root.pointer-log;
-            }
-        }
+        TouchAreaExample { }
     }
 
     Demo {
         title: "Mouse cursors";
         feature: "TouchArea.mouse-cursor";
-        FlexboxLayout {
-            spacing: 6px;
-            CursorCell {
-                name: "default";
-            }
+        source: "examples/input/mouse-cursors.slint";
 
-            CursorCell {
-                name: "pointer";
-                cursor: pointer;
-            }
-
-            CursorCell {
-                name: "text";
-                cursor: text;
-            }
-
-            CursorCell {
-                name: "crosshair";
-                cursor: crosshair;
-            }
-
-            CursorCell {
-                name: "move";
-                cursor: move;
-            }
-
-            CursorCell {
-                name: "grab";
-                cursor: grab;
-            }
-
-            CursorCell {
-                name: "not-allowed";
-                cursor: not-allowed;
-            }
-
-            CursorCell {
-                name: "wait";
-                cursor: wait;
-            }
-
-            CursorCell {
-                name: "help";
-                cursor: help;
-            }
-
-            CursorCell {
-                name: "ew-resize";
-                cursor: ew-resize;
-            }
-
-            CursorCell {
-                name: "ns-resize";
-                cursor: ns-resize;
-            }
-
-            CursorCell {
-                name: "nwse-resize";
-                cursor: nwse-resize;
-            }
-        }
+        MouseCursorsExample { }
     }
 
     Demo {
         title: "FocusScope and key events";
         feature: "has-focus, key-pressed / key-released, KeyEvent, Key namespace, focus()";
-        HorizontalBox {
-            padding: 0px;
-            Rectangle {
-                height: 60px;
-                border-radius: 6px;
-                border-width: scope.has-focus ? 2px : 1px;
-                border-color: scope.has-focus ? Theme.accent : Theme.hairline;
-                scope := FocusScope {
-                    key-pressed(event) => {
-                        root.key-log = "pressed "
-                            + (event.modifiers.control ? "Control+" : "")
-                            + (event.modifiers.alt ? "Alt+" : "")
-                            + (event.modifiers.shift ? "Shift+" : "")
-                            + (event.text == Key.Return ? "Return" : event.text == Key.Escape ? "Escape" : event.text == Key.UpArrow ? "UpArrow" : event.text == Key.DownArrow ? "DownArrow" : event.text == Key.LeftArrow ? "LeftArrow" : event.text == Key.RightArrow ? "RightArrow" : event.text == Key.Backspace ? "Backspace" : event.text == " " ? "Space" : event.text)
-                            + (event.repeat ? " (repeat)" : "");
-                        // Let Tab through so keyboard navigation keeps working.
-                        return event.text == Key.Tab || event.text == Key.Backtab ? reject : accept;
-                    }
-                    focus-gained(reason) => {
-                        root.key-log = reason == FocusReason.tab-navigation ? "focused by Tab — type" : "focused — type";
-                    }
-                }
+        source: "examples/input/focusscope-and-key-events.slint";
 
-                Text {
-                    text: root.key-log;
-                }
-            }
-
-            Button {
-                horizontal-stretch: 0;
-                text: "scope.focus()";
-                clicked => {
-                    scope.focus();
-                }
-            }
-        }
+        FocusScopeAndKeyEventsExample { }
     }
 
     Demo {
         title: "KeyBinding";
         feature: "KeyBinding { keys: @keys(Control + S) }, keys.to-string()";
-        Rectangle {
-            height: 60px;
-            border-radius: 6px;
-            border-width: shortcuts.has-focus ? 2px : 1px;
-            border-color: shortcuts.has-focus ? Theme.accent : Theme.hairline;
-            shortcuts := FocusScope {
-                save := KeyBinding {
-                    keys: @keys(Control + S);
-                    activated => {
-                        root.shortcut-log = "Save (\{self.keys.to-string()})";
-                    }
-                }
+        source: "examples/input/keybinding.slint";
 
-                find := KeyBinding {
-                    keys: @keys(Control + Shift + F);
-                    activated => {
-                        root.shortcut-log = "Find in files (\{self.keys.to-string()})";
-                    }
-                }
-
-                zoom := KeyBinding {
-                    // Logical key: fires for whichever key produces "+" on the layout.
-                    keys: @keys(Control + Plus);
-                    activated => {
-                        root.shortcut-log = "Zoom in (\{self.keys.to-string()})";
-                    }
-                }
-
-                help-key := KeyBinding {
-                    keys: @keys(F1);
-                    activated => {
-                        root.shortcut-log = "Help (\{self.keys.to-string()})";
-                    }
-                }
-            }
-
-            VerticalLayout {
-                alignment: center;
-                spacing: 2px;
-                Text {
-                    horizontal-alignment: center;
-                    text: root.shortcut-log;
-                }
-
-                Text {
-                    horizontal-alignment: center;
-                    color: Theme.muted;
-                    font-size: 11px;
-                    text: "\{save.keys.to-string()} · \{find.keys.to-string()} · \{zoom.keys.to-string()} · \{help-key.keys.to-string()}";
-                }
-            }
-        }
+        KeyBindingExample { }
     }
 
     Demo {
         title: "Gestures";
         feature: "SwipeGestureHandler, ScaleRotateGestureHandler (touch screen or touch pad pinch)";
-        HorizontalLayout {
-            spacing: 12px;
-            Rectangle {
-                horizontal-stretch: 1;
-                preferred-width: 0px;
-                height: 110px;
-                border-radius: 6px;
-                clip: true;
-                background: Theme.accent.with-alpha(0.08);
-                swipe := SwipeGestureHandler {
-                    handle-swipe-left: root.card < 3;
-                    handle-swipe-right: root.card > 0;
-                    swiped => {
-                        if self.current-position.x < self.pressed-position.x {
-                            root.card += 1;
-                        } else {
-                            root.card -= 1;
-                        }
-                    }
-                    HorizontalLayout {
-                        x: -root.card * parent.width + (swipe.swiping ? swipe.current-position.x - swipe.pressed-position.x : 0px);
-                        width: 4 * parent.width;
-                        animate x {
-                            duration: swipe.swiping ? 0ms : 250ms;
-                            easing: ease-out;
-                        }
-                        for name[i] in ["Swipe left", "Card two", "Card three", "Swipe right"]: Rectangle {
-                            width: swipe.width;
-                            background: hsv(200 + i * 40, 0.55, 0.8);
-                            Text {
-                                text: "\{name}  (\{i + 1} / 4)";
-                                color: white;
-                                font-weight: 600;
-                            }
-                        }
-                    }
-                }
-            }
+        source: "examples/input/gestures.slint";
 
-            Rectangle {
-                horizontal-stretch: 1;
-                preferred-width: 0px;
-                height: 110px;
-                border-radius: 6px;
-                clip: true;
-                background: Theme.accent-2.with-alpha(0.08);
-                pinch := ScaleRotateGestureHandler {
-                    Rectangle {
-                        width: 90px;
-                        height: 50px;
-                        border-radius: 8px;
-                        background: pinch.active ? Theme.warm : Theme.accent-2;
-                        transform-scale: pinch.active ? pinch.scale : 1;
-                        transform-rotation: pinch.active ? pinch.rotation : 0deg;
-                        Text {
-                            text: pinch.active ? "×\{Math.round(pinch.scale * 100) / 100}" : "pinch / rotate";
-                            color: white;
-                        }
-                    }
-                }
-            }
-        }
+        GesturesExample { }
     }
 
     Demo {
         title: "Drag and drop";
         feature: "DragArea (data, allow-move / -copy, dragging, drag-finished), DropArea (can-drop, dropped, has-drag)";
-        HorizontalLayout {
-            spacing: 12px;
-            Rectangle {
-                height: 86px;
-                border-radius: 6px;
-                border-width: 1px;
-                border-color: Theme.hairline;
-                HorizontalLayout {
-                    padding: 10px;
-                    spacing: 8px;
-                    alignment: start;
-                    for fruit[i] in root.shelf: Rectangle {
-                        width: 76px;
-                        border-radius: 6px;
-                        background: Theme.good.with-alpha(0.3);
-                        // Dim the source while its drag is in flight.
-                        opacity: drag.dragging ? 0.4 : 1;
-                        Text {
-                            text: fruit;
-                        }
+        source: "examples/input/drag-and-drop.slint";
 
-                        drag := DragArea {
-                            data: DragDrop.text-to-transfer(fruit);
-                            allow-move: true;
-                            allow-copy: true;
-                            drag-finished(action) => {
-                                // A move removes the source; a copy leaves it.
-                                if action == DragAction.move {
-                                    root.shelf.remove(i);
-                                }
-                            }
-                        }
-                    }
-                    if root.shelf.length == 0: Button {
-                        text: "Restock";
-                        clicked => {
-                            root.shelf = ["Apple", "Banana", "Cherry", "Date"];
-                            root.basket = [];
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                height: 86px;
-                border-radius: 6px;
-                border-width: 2px;
-                border-color: drop.has-drag ? Theme.good : Theme.hairline;
-                background: drop.has-drag ? Theme.good.with-alpha(0.15) : transparent;
-                drop := DropArea {
-                    can-drop(event) => {
-                        // Runs while hovering; decides the cursor and `has-drag`.
-                        DragDrop.accepts(event.data) ? event.proposed-action : DragAction.none
-                    }
-                    dropped(event) => {
-                        root.basket.push(DragDrop.transfer-to-text(event.data));
-                        root.drop-log = "dropped \"\{DragDrop.transfer-to-text(event.data)}\" (\{event.proposed-action == DragAction.copy ? "copy" : "move"})";
-                        return event.proposed-action;
-                    }
-                }
-
-                HorizontalLayout {
-                    padding: 10px;
-                    spacing: 6px;
-                    alignment: start;
-                    cross-axis-alignment: center;
-                    Text {
-                        text: "Basket:";
-                        vertical-alignment: center;
-                    }
-
-                    for fruit in root.basket: Chip {
-                        text: fruit;
-                        tint: Theme.warm;
-                    }
-                }
-            }
-        }
-
-        Row {
-            name: "last drop";
-            value: root.drop-log;
-        }
+        DragAndDropExample { }
     }
 }

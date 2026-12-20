@@ -1,0 +1,71 @@
+// Gestures.
+// Uses: SwipeGestureHandler, ScaleRotateGestureHandler (touch screen or touch pad pinch).
+
+export component GesturesExample inherits VerticalLayout {
+    property <int> card: 0;
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            height: 110px;
+            border-radius: 6px;
+            clip: true;
+            background: #3b82f6.with-alpha(0.08);
+            swipe := SwipeGestureHandler {
+                handle-swipe-left: root.card < 3;
+                handle-swipe-right: root.card > 0;
+                swiped => {
+                    if self.current-position.x < self.pressed-position.x {
+                        root.card += 1;
+                    } else {
+                        root.card -= 1;
+                    }
+                }
+                HorizontalLayout {
+                    x: -root.card * parent.width + (swipe.swiping ? swipe.current-position.x - swipe.pressed-position.x : 0px);
+                    width: 4 * parent.width;
+                    animate x {
+                        duration: swipe.swiping ? 0ms : 250ms;
+                        easing: ease-out;
+                    }
+                    for name[i] in ["Swipe left", "Card two", "Card three", "Swipe right"]: Rectangle {
+                        width: swipe.width;
+                        background: hsv(200 + i * 40, 0.55, 0.8);
+                        Text {
+                            text: "\{name}  (\{i + 1} / 4)";
+                            color: white;
+                            font-weight: 600;
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            preferred-width: 0px;
+            height: 110px;
+            border-radius: 6px;
+            clip: true;
+            background: #8b5cf6.with-alpha(0.08);
+            pinch := ScaleRotateGestureHandler {
+                Rectangle {
+                    width: 90px;
+                    height: 50px;
+                    border-radius: 8px;
+                    background: pinch.active ? #f59e0b : #8b5cf6;
+                    transform-scale: pinch.active ? pinch.scale : 1;
+                    transform-rotation: pinch.active ? pinch.rotation : 0deg;
+                    Text {
+                        text: pinch.active ? "x\{Math.round(pinch.scale * 100) / 100}" : "pinch / rotate";
+                        color: white;
+                    }
+                }
+            }
+        }
+    }
+}

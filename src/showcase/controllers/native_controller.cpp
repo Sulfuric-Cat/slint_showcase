@@ -109,9 +109,9 @@ void estimate_pi(slint::ComponentWeakHandle<ui::AppWindow> app, std::shared_ptr<
         if (cancel->load()) {
             slint::invoke_from_event_loop([app] {
                 if (auto locked = app.lock()) {
-                    const auto &native = (*locked)->global<ui::Native>();
-                    native.set_work_state(ui::WorkState::Cancelled);
-                    native.set_work_result("cancelled by the user");
+                    const auto &worker = (*locked)->global<ui::Worker>();
+                    worker.set_state(ui::WorkState::Cancelled);
+                    worker.set_result("cancelled by the user");
                 }
             });
             return;
@@ -131,13 +131,13 @@ void estimate_pi(slint::ComponentWeakHandle<ui::AppWindow> app, std::shared_ptr<
         // The lambda runs later, on the thread that runs the event loop.
         slint::invoke_from_event_loop([app, progress, estimate, total, done = chunk == chunks] {
             if (auto locked = app.lock()) {
-                const auto &native = (*locked)->global<ui::Native>();
+                const auto &worker = (*locked)->global<ui::Worker>();
                 std::array<char, 96> text {};
                 std::snprintf(text.data(), text.size(), "pi is about %.6f after %lld samples", estimate, total);
-                native.set_work_progress(progress);
-                native.set_work_result(text.data());
+                worker.set_progress(progress);
+                worker.set_result(text.data());
                 if (done)
-                    native.set_work_state(ui::WorkState::Finished);
+                    worker.set_state(ui::WorkState::Finished);
             }
         });
     }
@@ -145,105 +145,102 @@ void estimate_pi(slint::ComponentWeakHandle<ui::AppWindow> app, std::shared_ptr<
 
 } // namespace
 
-NativeController::NativeController(const slint::ComponentHandle<ui::AppWindow> &app,
-                                   const std::string &backend_description)
-    : app_(app), cancel_requested_(std::make_shared<std::atomic<bool>>(false))
+NativeController::NativeController(
+    const slint::ComponentHandle<ui::AppWindow> &app, const std::string &backend_description)
+    : app_(app)
+    , cancel_requested_(std::make_shared<std::atomic<bool>>(false))
 {
-    const auto &native = app->global<ui::Native>();
-
-    // --- A struct with a model field ----------------------------------------------
-    native.set_build(ui::BuildInfo {
-            .slint_version = SLINT_VERSION_STRING,
-            .compiler = slint::SharedString(compiler_description()),
-            .build_type = SHOWCASE_BUILD_TYPE,
-            .backend = slint::SharedString(backend_description),
-            .features = std::make_shared<slint::VectorModel<slint::SharedString>>(enabled_features()),
+    // --- examples/cpp/build-information.slint: a struct with a model field ---------
+    app->global<ui::BuildInformation>().set_build(ui::BuildInfo {
+        .slint_version = SLINT_VERSION_STRING,
+        .compiler = slint::SharedString(compiler_description()),
+        .build_type = SHOWCASE_BUILD_TYPE,
+        .backend = slint::SharedString(backend_description),
+        .features = std::make_shared<slint::VectorModel<slint::SharedString>>(enabled_features()),
     });
 
-    // --- Worker thread ------------------------------------------------------------
-    native.on_start_work([this] { start_work(); });
-    native.on_cancel_work([this] { cancel_requested_->store(true); });
+    // --- examples/cpp/worker-thread.slint -------------------------------------------
+    app->global<ui::Worker>().on_start([this] { start_work(); });
+    app->global<ui::Worker>().on_cancel([this] { cancel_requested_->store(true); });
 
-    // --- slint::Timer -------------------------------------------------------------
-    native.on_set_clock_running([this](bool running) { set_clock_running(running); });
-    native.set_clock(slint::SharedString(local_time()));
+    // --- examples/cpp/timer.slint: slint::Timer --------------------------------------
+    app->global<ui::Clock>().on_set_running([this](bool running) { set_clock_running(running); });
+    app->global<ui::Clock>().set_time(slint::SharedString(local_time()));
     set_clock_running(true);
 
-    // --- Pixel buffers ------------------------------------------------------------
-    native.on_render_fractal([weak = app_](const ui::FractalView &view, int width, int height) {
+    // --- examples/cpp/pixel-buffers.slint ------------------------------------------
+    app->global<ui::Fractal>().on_render([weak = app_](const ui::FractalView &view, int width, int height) {
         const auto locked = weak.lock();
         if (!locked || width <= 0 || height <= 0 || width > 4096 || height > 4096)
             return;
         const auto started = std::chrono::steady_clock::now();
 
         slint::SharedPixelBuffer<slint::Rgba8Pixel> buffer(static_cast<uint32_t>(width), static_cast<uint32_t>(height));
-        const core::FractalView core_view { .center_x = view.center_x,
-                                            .center_y = view.center_y,
-                                            .zoom = view.zoom,
-                                            .max_iterations = view.iterations };
+        const core::FractalView core_view {
+            .center_x = view.center_x, .center_y = view.center_y, .zoom = view.zoom, .max_iterations = view.iterations
+        };
         core::render_mandelbrot(core_view, width, height,
-                                std::span<core::Rgba>(reinterpret_cast<core::Rgba *>(buffer.begin()),
-                                                      static_cast<size_t>(width) * static_cast<size_t>(height)));
+            std::span<core::Rgba>(reinterpret_cast<core::Rgba *>(buffer.begin()),
+                static_cast<size_t>(width) * static_cast<size_t>(height)));
 
         const auto elapsed =
-                std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started);
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started);
         std::array<char, 160> info {};
-        std::snprintf(info.data(), info.size(), "%d x %d pixels, %d iterations, zoom %.1fx, rendered in %lld ms",
-                      width, height, view.iterations, static_cast<double>(view.zoom),
-                      static_cast<long long>(elapsed.count()));
+        std::snprintf(info.data(), info.size(), "%d x %d pixels, %d iterations, zoom %.1fx, rendered in %lld ms", width,
+            height, view.iterations, static_cast<double>(view.zoom), static_cast<long long>(elapsed.count()));
 
-        const auto &global = (*locked)->global<ui::Native>();
+        const auto &fractal = (*locked)->global<ui::Fractal>();
         // An Image shares the buffer; no pixels are copied here.
-        global.set_fractal(slint::Image(buffer));
-        global.set_fractal_info(info.data());
+        fractal.set_image(slint::Image(buffer));
+        fractal.set_info(info.data());
     });
 
-    // --- Decoding images at run time -----------------------------------------------
-    native.on_load_image([this] {
+    // --- examples/cpp/load-images.slint: decoding images at run time --------------
+    app->global<ui::ImageLoader>().on_load([this] {
         const auto locked = app_.lock();
         if (!locked)
             return;
         // An SVG document built in memory; any PNG, JPEG, ... bytes work the same way.
         const int hue = (images_loaded_++ * 47) % 360;
         std::array<char, 512> svg {};
-        const int length = std::snprintf(
-                svg.data(), svg.size(),
-                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
-                "<rect width='64' height='64' rx='14' fill='hsl(%d,70%%,50%%)'/>"
-                "<circle cx='32' cy='32' r='18' fill='none' stroke='white' stroke-width='5'/>"
-                "<circle cx='32' cy='32' r='6' fill='white'/></svg>",
-                hue);
+        const int length = std::snprintf(svg.data(), svg.size(),
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+            "<rect width='64' height='64' rx='14' fill='hsl(%d,70%%,50%%)'/>"
+            "<circle cx='32' cy='32' r='18' fill='none' stroke='white' stroke-width='5'/>"
+            "<circle cx='32' cy='32' r='6' fill='white'/></svg>",
+            hue);
         const slint::Image image = slint::Image::load_from_data(
-                std::span<const uint8_t>(reinterpret_cast<const uint8_t *>(svg.data()), static_cast<size_t>(length)),
-                "svg");
+            std::span<const uint8_t>(reinterpret_cast<const uint8_t *>(svg.data()), static_cast<size_t>(length)),
+            "svg");
 
         std::string info = "load_from_data(): " + std::to_string(length) + " bytes of SVG, hue " + std::to_string(hue);
         if (const auto pixels = image.to_rgba8())
             info += ", to_rgba8() gives " + std::to_string(pixels->width()) + " x " + std::to_string(pixels->height());
         info += image.path() ? ", loaded from a file" : ", no file path";
 
-        const auto &global = (*locked)->global<ui::Native>();
-        global.set_loaded_image(image);
-        global.set_loaded_image_info(slint::SharedString(info));
+        const auto &loader = (*locked)->global<ui::ImageLoader>();
+        loader.set_image(image);
+        loader.set_info(slint::SharedString(info));
     });
 
-    // --- Pure callbacks, usable in bindings -----------------------------------------
-    native.on_contrast_color([](slint::Color background) {
+    // --- examples/cpp/values-from-cpp.slint: pure callbacks, usable in bindings ----
+    const auto &values = app->global<ui::CppValues>();
+    values.on_contrast_color([](slint::Color background) {
         const double luminance = 0.299 * background.red() + 0.587 * background.green() + 0.114 * background.blue();
         return luminance > 150.0 ? slint::Color::from_rgb_uint8(0, 0, 0) : slint::Color::from_rgb_uint8(255, 255, 255);
     });
-    native.on_describe_color([](slint::Color color) {
+    values.on_describe_color([](slint::Color color) {
         std::array<char, 16> text {};
         std::snprintf(text.data(), text.size(), "#%02x%02x%02x", color.red(), color.green(), color.blue());
         return slint::SharedString(text.data());
     });
-    native.on_parse_markdown([](const slint::SharedString &source) {
+    values.on_parse_markdown([](const slint::SharedString &source) {
         // from_markdown() rejects syntax StyledText cannot show, such as headings.
         if (auto styled = slint::StyledText::from_markdown(std::string_view(source)))
             return *styled;
         return slint::StyledText::from_plain_text(std::string_view(source));
     });
-    native.on_keys_from_parts([](const std::shared_ptr<slint::Model<slint::SharedString>> &parts) {
+    values.on_keys_from_parts([](const std::shared_ptr<slint::Model<slint::SharedString>> &parts) {
         std::vector<slint::SharedString> names;
         for (size_t row = 0; parts && row < parts->row_count(); ++row) {
             if (auto name = parts->row_data(row))
@@ -251,7 +248,7 @@ NativeController::NativeController(const slint::ComponentHandle<ui::AppWindow> &
         }
         return slint::Keys::from_parts(names).value_or(slint::Keys());
     });
-    native.on_format_bytes([](float bytes) { return slint::SharedString(core::format_bytes(bytes)); });
+    values.on_format_bytes([](float bytes) { return slint::SharedString(core::format_bytes(bytes)); });
 }
 
 NativeController::~NativeController()
@@ -265,10 +262,10 @@ void NativeController::start_work()
     const auto locked = app_.lock();
     if (!locked)
         return;
-    const auto &native = (*locked)->global<ui::Native>();
-    native.set_work_state(ui::WorkState::Running);
-    native.set_work_progress(0.0f);
-    native.set_work_result("working on a background thread");
+    const auto &worker = (*locked)->global<ui::Worker>();
+    worker.set_state(ui::WorkState::Running);
+    worker.set_progress(0.0f);
+    worker.set_result("working on a background thread");
 
     // A fresh flag per run: a finished run cannot cancel the next one.
     cancel_requested_ = std::make_shared<std::atomic<bool>>(false);
@@ -290,9 +287,9 @@ void NativeController::set_clock_running(bool running)
     }
     clock_.start(slint::TimerMode::Repeated, std::chrono::milliseconds(250), [this] {
         if (const auto locked = app_.lock()) {
-            const auto &native = (*locked)->global<ui::Native>();
-            native.set_clock(slint::SharedString(local_time()));
-            native.set_clock_ticks(++clock_ticks_);
+            const auto &clock = (*locked)->global<ui::Clock>();
+            clock.set_time(slint::SharedString(local_time()));
+            clock.set_ticks(++clock_ticks_);
         }
     });
 }

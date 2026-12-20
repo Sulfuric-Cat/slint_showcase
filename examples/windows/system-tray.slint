@@ -1,0 +1,70 @@
+// A tray icon with a menu: a component that inherits SystemTrayIcon, created
+// and shown from C++ like a window. On Linux it needs a StatusNotifierItem host.
+// C++ side: set_tray_visible() in src/showcase/controllers/windows_controller.cpp.
+// Needs, relative to this file: ../../data/icons/tray.svg.
+
+import { HorizontalBox, Palette, Switch } from "std-widgets.slint";
+
+export global TrayControl {
+    callback set-visible(visible: bool);
+    in property <string> event: "(no tray events yet)";
+    in property <bool> supported: true;
+}
+
+export component TrayIcon inherits SystemTrayIcon {
+    in-out property <bool> notifications: true;
+    callback toggle-window();
+    callback quit();
+
+    icon: @image-url("../../data/icons/tray.svg");
+    title: "Slint Showcase";
+    tooltip: "Slint Showcase - click to show or hide the window";
+    clicked => {
+        root.toggle-window();
+    }
+    Menu {
+        MenuItem {
+            title: "Show / hide window";
+            activated => {
+                root.toggle-window();
+            }
+        }
+
+        MenuItem {
+            title: "Notifications";
+            checkable: true;
+            checked <=> root.notifications;
+        }
+
+        MenuSeparator { }
+
+        MenuItem {
+            title: "Quit";
+            activated => {
+                root.quit();
+            }
+        }
+    }
+}
+
+export component SystemTrayExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Switch {
+            text: "Show tray icon";
+            enabled: TrayControl.supported;
+            toggled => {
+                TrayControl.set-visible(self.checked);
+            }
+        }
+
+        Text {
+            text: TrayControl.supported ? TrayControl.event : "not available with this backend";
+            vertical-alignment: center;
+            color: Palette.foreground.with-alpha(0.65);
+        }
+    }
+}

@@ -13,8 +13,34 @@ Each of its sixteen pages demonstrates one area of the toolkit, and every demo n
 
 ![The home page](docs/screenshots/00-home.png)
 
-[docs/features.md](docs/features.md) maps every Slint feature to the page and the source file that shows it,
-and lists what is left out.
+Every demo is a standalone file in [`examples/`](examples), written to be copied into other projects.
+[docs/examples.md](docs/examples.md) lists them by topic, and lists what is left out.
+
+## Using the Examples
+
+Each file in `examples/` imports nothing but `std-widgets.slint` and exports one component, such as `ShadowsExample`.
+To use one, copy the file into your project and place the component in a window:
+
+```slint
+import { ShadowsExample } from "shadows.slint";
+
+export component MainWindow inherits Window {
+    ShadowsExample { }
+}
+```
+
+A few files need more, and their header comment says what:
+
+- A `Needs` line lists images or fonts from `data/`, by their path relative to the example.
+  Copy them along, or change the paths.
+- A `global` in the file means C++ implements it.
+  The header names the C++ file, where a section headed by the example's path holds the matching code.
+
+The `examples` tests compile every file on its own, outside this project's include paths, so a snippet that compiles here also compiles when copied:
+
+```bash
+ctest --preset linux-clang -L examples
+```
 
 ## Requirements
 
@@ -106,8 +132,8 @@ showcase [--backend auto|default|opengl|software|glfw] [--page <index>] [--langu
 ctest --preset release
 ```
 
-The suite has unit tests for the UI-independent code and UI tests that run the whole application
-on Slint's headless testing backend, so it needs no display.
+The suite has unit tests for the UI-independent code, UI tests that run the whole application
+on Slint's headless testing backend, so it needs no display, and a check of every example.
 
 ## Project Layout
 
@@ -116,6 +142,11 @@ The tree follows the [Pitchfork layout](https://github.com/vector-of-bool/pitchf
 ```
 CMakeLists.txt          project options, includes cmake/*.cmake, adds src/ and tests/
 CMakePresets.json       configure, build and test presets
+LICENSE                 MIT No Attribution (MIT-0)
+.clang-format           C++ formatting
+.editorconfig           indentation, line endings and charset for editors
+examples/               one standalone .slint file per demo, by topic (see docs/examples.md)
+  slint-project.json      the edition, for editors
 cmake/                  one file per build dependency, plus two helpers
   Slint.cmake             Slint::Slint and slint_target_sources()
   Glfw.cmake              glfw
@@ -128,18 +159,18 @@ src/showcase/           all sources, included as "showcase/..."
   main.cpp
   core/                   logic without UI dependencies: options, fractal, text helpers
   app/                    Application and backend selection
-  controllers/            C++ behind the globals of each page
+  controllers/            C++ behind the globals in examples/, one section per example
   gl/                     OpenGL underlay (rendering notifier) and shader helper
   platform/               GLFW-based slint::platform implementation, OpenGL probe
-  ui/                     the .slint files
-    slint-project.json      edition, main file, include paths
+  ui/                     the application's own .slint files
+    slint-project.json      edition, main file, @examples library path
     app.slint               window, menu bar, navigation
-    common/kit.slint        shared components
-    pages/*.slint           one file per page
+    common/kit.slint        page frame and the card that holds an example
+    pages/*.slint           one file per page, a card per example
 tests/                  Catch2 tests: core/ (unit) and ui/ (headless application)
 data/                   images, icons, the imported font, translations (.po)
-docs/                   feature map and screenshots
-tools/                  screenshots.sh
+docs/                   index of the examples, screenshots
+tools/                  screenshots.sh, check-example.cmake
 build/                  build trees, one per preset (not committed)
 ```
 
@@ -191,6 +222,14 @@ The UI tests also need `SLINT_FEATURE_TESTING` and `SLINT_FEATURE_EXPERIMENTAL`,
   [royalty-free license](https://github.com/slint-ui/slint/blob/master/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md),
   which asks for attribution. The Home page shows it with the `AboutSlint` widget.
 - `data/fonts/JetBrainsMono-Regular.ttf` is licensed under the SIL Open Font License 1.1, see `data/fonts/README.md`.
+
+## License
+
+The code and documentation in this repository are licensed under [MIT No Attribution](LICENSE):
+copy, change and reuse any part of them, with or without credit.
+This doesn't cover the dependencies, which keep their own licenses,
+or `data/fonts/JetBrainsMono-Regular.ttf`.
+Applications built with Slint follow Slint's license terms.
 
 ## Screenshots
 

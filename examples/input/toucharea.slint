@@ -1,0 +1,47 @@
+// TouchArea.
+// Uses: has-hover, pressed, mouse-x / -y, clicked, double-clicked, pointer-event, scroll-event.
+
+export component TouchAreaExample inherits VerticalLayout {
+    property <string> pointer-log: "move, click, double-click or scroll inside the box";
+
+    spacing: 8px;
+
+    Rectangle {
+        height: 90px;
+        border-radius: 6px;
+        background: touch.pressed ? #3b82f6.with-alpha(0.5) : touch.has-hover ? #3b82f6.with-alpha(0.25) : #3b82f6.with-alpha(0.1);
+        touch := TouchArea {
+            clicked => {
+                root.pointer-log = "clicked at (\{Math.round(self.mouse-x / 1px)}, \{Math.round(self.mouse-y / 1px)})";
+            }
+            double-clicked => {
+                root.pointer-log = "double-clicked";
+            }
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
+                    root.pointer-log = "right button down" + (event.modifiers.control ? " with Control" : "");
+                }
+            }
+            scroll-event(event) => {
+                root.pointer-log = "scrolled by (\{Math.round(event.delta-x / 1px)}, \{Math.round(event.delta-y / 1px)})";
+                // Accept consumes the event; reject passes it to the parent (here: the page scrolls).
+                return accept;
+            }
+        }
+
+        // Follows the pointer.
+        Rectangle {
+            x: touch.mouse-x - self.width / 2;
+            y: touch.mouse-y - self.height / 2;
+            width: 14px;
+            height: 14px;
+            border-radius: 7px;
+            background: #ef4444;
+            visible: touch.has-hover;
+        }
+
+        Text {
+            text: root.pointer-log;
+        }
+    }
+}

@@ -1,0 +1,59 @@
+// StandardTableView.
+// Uses: columns, rows, current-row, row-pointer-event (sorting in C++: examples/models/table-and-custom-model.slint).
+
+import { Palette, StandardTableView } from "std-widgets.slint";
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component StandardTableViewExample inherits VerticalLayout {
+    property <string> table-event: "click a row or a column header";
+
+    spacing: 8px;
+
+    StandardTableView {
+        height: 150px;
+        columns: [
+            { title: "Renderer", min-width: 110px },
+            { title: "Technique", horizontal-stretch: 1 },
+            { title: "GPU" },
+        ];
+        rows: [
+            [{ text: "FemtoVG" }, { text: "OpenGL ES 2.0 / WGPU" }, { text: "yes" }],
+            [{ text: "Skia" }, { text: "OpenGL, Vulkan, Metal, Direct3D, software" }, { text: "optional" }],
+            [{ text: "Software" }, { text: "CPU, line by line or into a buffer" }, { text: "no" }],
+            [{ text: "Vello" }, { text: "WGPU compute (experimental)" }, { text: "yes" }],
+            [{ text: "Qt" }, { text: "QPainter via the Qt backend" }, { text: "optional" }],
+        ];
+        current-row-changed(row) => {
+            root.table-event = "current-row-changed(\{row})";
+        }
+        row-pointer-event(row, event, position) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.right {
+                root.table-event = "right click on row \{row}";
+            }
+        }
+    }
+
+    Readout {
+        name: "last event";
+        value: root.table-event;
+    }
+}

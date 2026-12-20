@@ -1,0 +1,7 @@
+# Text files are stored and checked out with LF line endings on every platform,
+# so copied snippets don't change line endings between machines.
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.ttf binary

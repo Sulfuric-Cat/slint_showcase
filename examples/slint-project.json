@@ -1,0 +1,6 @@
+{
+    // Gives editors and the language server the edition of these examples.
+    // Every file in this folder compiles on its own: copy any of them into
+    // your project and place its component in a Window.
+    "edition": "1.19"
+}

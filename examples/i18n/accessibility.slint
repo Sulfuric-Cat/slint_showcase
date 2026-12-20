@@ -1,0 +1,123 @@
+// Accessibility.
+// Uses: accessible-role, -label, -description, -value(-minimum / -maximum / -step), accessible-action-*.
+// Needs, relative to this file: ../../data/icons/star.svg.
+
+import { HorizontalBox, Palette } from "std-widgets.slint";
+
+// A custom control made accessible: screen readers see a slider with a value,
+// and it can be operated with the keyboard.
+component Rating inherits Rectangle {
+    in-out property <int> value: 3;
+    in property <int> maximum: 5;
+    in property <string> label;
+
+    height: 36px;
+    width: self.maximum * 34px + 8px;
+    border-radius: 6px;
+    border-width: scope.has-focus ? 2px : 0px;
+    border-color: #3b82f6;
+    // Focusing the control focuses its FocusScope.
+    forward-focus: scope;
+
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-description: "Rate from 0 to \{root.maximum} stars";
+    accessible-value: root.value;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: 1;
+    accessible-action-increment => {
+        root.value = Math.min(root.maximum, root.value + 1);
+    }
+    accessible-action-decrement => {
+        root.value = Math.max(0, root.value - 1);
+    }
+    accessible-action-set-value(text) => {
+        if text.is-float() {
+            root.value = Math.clamp(Math.round(text.to-float()), 0, root.maximum);
+        }
+    }
+
+    scope := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.RightArrow || event.text == Key.UpArrow {
+                root.value = Math.min(root.maximum, root.value + 1);
+                return accept;
+            }
+            if event.text == Key.LeftArrow || event.text == Key.DownArrow {
+                root.value = Math.max(0, root.value - 1);
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    HorizontalLayout {
+        padding: 4px;
+        spacing: 2px;
+        for i in root.maximum: Image {
+            width: 32px;
+            source: @image-url("../../data/icons/star.svg");
+            colorize: i < root.value ? #f59e0b : Palette.border;
+            TouchArea {
+                clicked => {
+                    root.value = i + 1;
+                    scope.focus();
+                }
+            }
+        }
+    }
+}
+
+export component AccessibilityExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        rating := Rating {
+            label: "Quality rating";
+        }
+
+        Text {
+            text: "A custom control exposed as a slider: screen readers announce 'Quality rating, \{rating.value}', and assistive tools can increment, decrement or set it.";
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Rectangle {
+            width: 120px;
+            height: 30px;
+            border-radius: 15px;
+            background: live.pressed ? #3b82f6.darker(0.3) : #3b82f6;
+            accessible-role: button;
+            accessible-label: "Save";
+            accessible-action-default => {
+                live.clicked();
+            }
+            Text {
+                text: "Save";
+                color: white;
+            }
+
+            live := TouchArea {
+                property <int> count;
+                clicked => {
+                    self.count += 1;
+                }
+            }
+        }
+
+        Text {
+            text: "Saved \{live.count} times";
+            vertical-alignment: center;
+            // Changes to this text are announced without moving the focus.
+            accessible-role: text;
+            accessible-live-region: polite;
+        }
+    }
+}

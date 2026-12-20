@@ -1,0 +1,70 @@
+// Rectangle.
+// Uses: background, border-width, border-color, border-radius (per corner).
+
+import { Palette, Slider } from "std-widgets.slint";
+
+component Swatch inherits Rectangle {
+    in property <string> label;
+    in property <brush> label-color: white;
+
+    min-width: 96px;
+    height: 72px;
+    border-radius: 8px;
+    Text {
+        text: root.label;
+        color: root.label-color;
+        font-size: 11px;
+        font-weight: 600;
+    }
+}
+
+export component RectangleExample inherits VerticalLayout {
+    spacing: 8px;
+
+    radius := Slider {
+        minimum: 0;
+        maximum: 36;
+        value: 12;
+    }
+
+    HorizontalLayout {
+        spacing: 12px;
+        alignment: start;
+        Swatch {
+            label: "border-radius";
+            background: #3b82f6;
+            border-radius: radius.value * 1px;
+        }
+
+        Swatch {
+            label: "border";
+            label-color: Palette.foreground;
+            border-width: 3px;
+            border-color: #f59e0b;
+            border-radius: radius.value * 1px;
+        }
+
+        Rectangle {
+            min-width: 96px;
+            height: 72px;
+            background: #8b5cf6;
+            // Corners without a radius of their own follow border-radius (0 here).
+            border-top-left-radius: radius.value * 1px;
+            border-bottom-right-radius: radius.value * 2px;
+            Text {
+                text: "per corner";
+                color: white;
+                font-size: 11px;
+            }
+        }
+
+        Swatch {
+            label: "gradient border";
+            label-color: Palette.foreground;
+            background: Palette.alternate-background;
+            border-width: 4px;
+            border-color: @linear-gradient(45deg, #f43f5e, #f59e0b, #22c55e);
+            border-radius: radius.value * 1px;
+        }
+    }
+}

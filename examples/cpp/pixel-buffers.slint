@@ -1,0 +1,104 @@
+// An image computed in C++: Fractal.render() fills a
+// slint::SharedPixelBuffer<slint::Rgba8Pixel> and sets it as a slint::Image.
+// The view is a struct passed to C++ as an argument.
+// C++ side: the on_render handler in NativeController's constructor,
+// src/showcase/controllers/native_controller.cpp.
+
+import { Button, HorizontalBox, Palette, SpinBox, VerticalBox } from "std-widgets.slint";
+
+export struct FractalView {
+    center-x: float = -0.6,
+    center-y: float,
+    zoom: float = 1,
+    iterations: int = 120,
+}
+
+export global Fractal {
+    callback render(view: FractalView, width: int, height: int);
+    in property <image> image;
+    in property <string> info;
+}
+
+export component PixelBuffersExample inherits VerticalLayout {
+    property <FractalView> view;
+    function redraw() {
+        Fractal.render(root.view, 360, 220);
+    }
+
+    init => {
+        self.redraw();
+    }
+
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        Rectangle {
+            width: 360px;
+            height: 220px;
+            border-radius: 6px;
+            clip: true;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: Fractal.image;
+            }
+
+            TouchArea {
+                // Click to re-centre; scroll to zoom.
+                clicked => {
+                    root.view.center-x += (self.mouse-x / self.width - 0.5) * 3.5 / root.view.zoom;
+                    root.view.center-y += (self.mouse-y / self.height - 0.5) * 2.2 / root.view.zoom;
+                    root.redraw();
+                }
+                scroll-event(event) => {
+                    root.view.zoom = Math.clamp(root.view.zoom * (event.delta-y > 0 ? 1.25 : 0.8), 0.5, 20000);
+                    root.redraw();
+                    return accept;
+                }
+            }
+        }
+
+        VerticalBox {
+            padding: 0px;
+            alignment: start;
+            Text {
+                text: "Click to centre, scroll to zoom. The image is computed in C++.";
+                wrap: word-wrap;
+            }
+
+            HorizontalBox {
+                padding: 0px;
+                Text {
+                    text: "Iterations";
+                    vertical-alignment: center;
+                }
+
+                SpinBox {
+                    minimum: 20;
+                    maximum: 2000;
+                    step-size: 40;
+                    value: root.view.iterations;
+                    edited(value) => {
+                        root.view.iterations = value;
+                        root.redraw();
+                    }
+                }
+            }
+
+            Button {
+                text: "Reset view";
+                clicked => {
+                    root.view = { };
+                    root.redraw();
+                }
+            }
+
+            Text {
+                text: Fractal.info;
+                color: Palette.foreground.with-alpha(0.65);
+                wrap: word-wrap;
+            }
+        }
+    }
+}

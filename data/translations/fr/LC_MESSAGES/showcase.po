@@ -10,34 +10,34 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/showcase/ui/pages/i18n.slint
-msgctxt "I18nPage"
+#: examples/i18n/translated-strings.slint
+msgctxt "TranslatedStringsExample"
 msgid "Welcome to the Slint showcase"
 msgstr "Bienvenue dans la vitrine Slint"
 
-#: src/showcase/ui/pages/i18n.slint
-msgctxt "I18nPage"
+#: examples/i18n/translated-strings.slint
+msgctxt "TranslatedStringsExample"
 msgid "Hello, {}!"
 msgstr "Bonjour, {} !"
 
-#: src/showcase/ui/pages/i18n.slint
-msgctxt "I18nPage"
+#: examples/i18n/translated-strings.slint
+msgctxt "TranslatedStringsExample"
 msgid "{n} file selected"
 msgid_plural "{n} files selected"
 msgstr[0] "{n} fichier sélectionné"
 msgstr[1] "{n} fichiers sélectionnés"
 
-#: src/showcase/ui/pages/i18n.slint
+#: examples/i18n/translated-strings.slint
 msgctxt "Menu"
 msgid "Open"
 msgstr "Ouvrir"
 
-#: src/showcase/ui/pages/i18n.slint
+#: examples/i18n/translated-strings.slint
 msgctxt "Shop sign"
 msgid "Open"
 msgstr "Ouvert"
 
-#: src/showcase/ui/pages/i18n.slint
-msgctxt "I18nPage"
+#: examples/i18n/translated-strings.slint
+msgctxt "TranslatedStringsExample"
 msgid "{0} of {1} done"
 msgstr "{0} sur {1} terminés"

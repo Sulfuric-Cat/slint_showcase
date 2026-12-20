@@ -1,8 +1,13 @@
 {
-    // The Slint release whose language behaviour this UI is written for.
+    // The Slint release whose language behavior this UI is written for.
     "edition": "1.19",
     // Entry point: `slint_target_sources(<target> src/showcase/ui)` compiles this file
     // and generates `app.h`.
     "main": "app.slint",
-    "include-paths": [".", "../../../data"]
+    // For the window icon and the logo, which aren't part of any example.
+    "include-paths": ["../../../data"],
+    // `import { X } from "@examples/<area>/<file>.slint"`
+    "library-paths": {
+        "examples": "../../../examples"
+    }
 }

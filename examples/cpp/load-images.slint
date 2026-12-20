@@ -1,0 +1,38 @@
+// Decoding an image at run time from bytes in memory with slint::Image::load_from_data().
+// C++ side: the on_load handler in NativeController's constructor,
+// src/showcase/controllers/native_controller.cpp.
+
+import { Button, HorizontalBox } from "std-widgets.slint";
+
+export global ImageLoader {
+    callback load();
+    in property <image> image;
+    in property <string> info: "nothing loaded";
+}
+
+export component LoadImagesExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Load in C++";
+            clicked => {
+                ImageLoader.load();
+            }
+        }
+
+        Image {
+            width: 64px;
+            height: 64px;
+            source: ImageLoader.image;
+        }
+
+        Text {
+            text: ImageLoader.info;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+}

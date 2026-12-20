@@ -1,0 +1,46 @@
+// Fonts: importing a font file registers its family for the whole application.
+// font-metrics reports the measurements of the font in use.
+// Needs, relative to this file: ../../data/fonts/JetBrainsMono-Regular.ttf.
+
+import "../../data/fonts/JetBrainsMono-Regular.ttf";
+
+import { Palette } from "std-widgets.slint";
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component FontsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    mono := Text {
+        text: "fn main() { println!(\"JetBrains Mono, imported from data/fonts\"); }";
+        font-family: "JetBrains Mono";
+        font-size: 15px;
+    }
+
+    Readout {
+        name: "font-metrics";
+        value: "ascent \{Math.round(mono.font-metrics.ascent / 1px)}px, descent \{Math.round(mono.font-metrics.descent / 1px)}px, x-height \{Math.round(mono.font-metrics.x-height / 1px)}px, cap-height \{Math.round(mono.font-metrics.cap-height / 1px)}px";
+    }
+
+    Text {
+        text: "Fallback fonts cover other scripts: 日本語 | Ελληνικά | Кириллица | 🙂";
+    }
+}

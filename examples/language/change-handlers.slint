@@ -1,0 +1,37 @@
+// `changed` handlers run after a property changed; `init` runs once when the
+// element is created. `debug()` prints to the standard error output.
+
+import { Button } from "std-widgets.slint";
+
+export component ChangeHandlersExample inherits VerticalLayout {
+    property <int> value;
+    property <int> change-count;
+
+    spacing: 8px;
+
+    init => {
+        debug("ChangeHandlers created");
+    }
+
+    changed value => {
+        self.change-count += 1;
+        debug("value changed to", self.value);
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+
+        Button {
+            text: "value += 1";
+            clicked => {
+                root.value += 1;
+            }
+        }
+
+        Text {
+            vertical-alignment: center;
+            text: "value \{root.value}, the changed handler ran \{root.change-count} times";
+        }
+    }
+}

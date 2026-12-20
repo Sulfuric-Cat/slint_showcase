@@ -1,0 +1,75 @@
+// Strokes, dashes and motion along a path.
+// Uses: stroke-line-cap / -join, stroke-dash-array, stroke-dash-offset, point-at(), angle-at().
+
+import { ComboBox, Slider, Switch } from "std-widgets.slint";
+
+export component StrokesDashesAndMotionAlongAPathExample inherits VerticalLayout {
+    property <string> curve: "M 10 90 C 110 -30 190 150 290 40 S 400 20 410 90";
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        dashed := Switch {
+            text: "dashed";
+            checked: true;
+        }
+
+        cap := ComboBox {
+            model: ["butt", "round", "square"];
+            current-index: 1;
+        }
+
+        progress := Slider {
+            minimum: 0;
+            maximum: 1;
+            value: 0.35;
+        }
+    }
+
+    Rectangle {
+        height: 130px;
+        track := Path {
+            x: 20px;
+            y: 10px;
+            width: 420px;
+            height: 110px;
+            viewbox-width: 420;
+            viewbox-height: 110;
+            commands: root.curve;
+            stroke: dashed.checked ? #3b82f6.with-alpha(0.2) : #3b82f6;
+            stroke-width: 6px;
+            stroke-line-cap: cap.current-index == 0 ? butt : cap.current-index == 1 ? round : square;
+            stroke-line-join: round;
+        }
+
+        if dashed.checked: Path {
+            x: track.x;
+            y: track.y;
+            width: track.width;
+            height: track.height;
+            viewbox-width: 420;
+            viewbox-height: 110;
+            commands: root.curve;
+            stroke: #3b82f6;
+            stroke-width: 6px;
+            stroke-line-cap: track.stroke-line-cap;
+            // Dash and gap lengths, as a literal array of lengths.
+            stroke-dash-array: [14px, 10px];
+            // Animating the offset makes the dashes march.
+            stroke-dash-offset: -Math.mod(animation-tick() / 30ms, 24) * 1px;
+        }
+
+        // point-at(t) and angle-at(t) give the position and tangent at t in 0..1.
+        Rectangle {
+            property <Point> at: track.point-at(progress.value);
+            x: track.x + self.at.x - self.width / 2;
+            y: track.y + self.at.y - self.height / 2;
+            width: 28px;
+            height: 14px;
+            border-radius: 3px;
+            background: #ef4444;
+            transform-rotation: track.angle-at(progress.value);
+        }
+    }
+}

@@ -1,0 +1,47 @@
+// TabWidget.
+// Uses: Tab, current-index, orientation.
+
+import { Button, TabWidget, VerticalBox } from "std-widgets.slint";
+
+export component TabWidgetExample inherits VerticalLayout {
+    spacing: 8px;
+
+    tabs := TabWidget {
+        height: 130px;
+        Tab {
+            title: "First";
+            VerticalBox {
+                Text {
+                    text: "Each Tab holds arbitrary content.";
+                }
+
+                Button {
+                    text: "Go to the third tab";
+                    clicked => {
+                        tabs.current-index = 2;
+                    }
+                }
+            }
+        }
+
+        Tab {
+            title: "Second";
+            Rectangle {
+                background: #3b82f6.with-alpha(0.2);
+                Text {
+                    text: "current-index: \{tabs.current-index}";
+                }
+            }
+        }
+
+        Tab {
+            title: "Third";
+            Rectangle {
+                background: #8b5cf6.with-alpha(0.2);
+                Text {
+                    text: "Tabs can also be laid out vertically with orientation: vertical.";
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+// Two-way bindings: `<=>` makes two properties share one value.
+
+import { LineEdit } from "std-widgets.slint";
+
+export component TwoWayBindingsExample inherits HorizontalLayout {
+    spacing: 8px;
+
+    first := LineEdit {
+        text: "edit either field";
+    }
+
+    LineEdit {
+        text <=> first.text;
+    }
+}

@@ -1,0 +1,67 @@
+// Stretch factors and size constraints.
+// Uses: horizontal-stretch, min- / max- / preferred-width, percentages.
+
+import { Palette, Slider } from "std-widgets.slint";
+
+component Block inherits Rectangle {
+    in property <string> label;
+
+    background: #3b82f6;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}
+
+component Stage inherits Rectangle {
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    background: #3b82f6.with-alpha(0.06);
+}
+
+export component StretchFactorsAndSizeConstraintsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    stretch-factor := Slider {
+        minimum: 0;
+        maximum: 5;
+        value: 2;
+    }
+
+    Stage {
+        height: 56px;
+        HorizontalLayout {
+            padding: 8px;
+            spacing: 6px;
+            Block {
+                label: "stretch 1";
+                horizontal-stretch: 1;
+            }
+
+            Block {
+                label: "stretch \{Math.round(stretch-factor.value * 10) / 10}";
+                horizontal-stretch: stretch-factor.value;
+                background: #8b5cf6;
+            }
+
+            Block {
+                label: "max 90px";
+                horizontal-stretch: 1;
+                max-width: 90px;
+                background: #f59e0b;
+            }
+
+            Block {
+                label: "width: 20%";
+                width: 20%;
+                background: #22c55e;
+            }
+        }
+    }
+}

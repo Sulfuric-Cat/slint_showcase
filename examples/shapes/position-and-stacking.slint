@@ -1,0 +1,45 @@
+// Position and stacking.
+// Uses: x, y, width, height, z (dynamic since 1.18), absolute-position.
+
+import { Switch } from "std-widgets.slint";
+
+export component PositionAndStackingExample inherits VerticalLayout {
+    spacing: 8px;
+
+    raise := Switch {
+        text: "raise the blue card (z: 1)";
+    }
+
+    Rectangle {
+        height: 90px;
+        blue := Rectangle {
+            x: 20px;
+            y: 10px;
+            width: 120px;
+            height: 60px;
+            // Siblings are re-sorted at run time when z changes.
+            z: raise.checked ? 1 : 0;
+            background: #3b82f6;
+            border-radius: 8px;
+            drop-shadow-blur: 6px;
+            drop-shadow-color: #00000080;
+        }
+
+        Rectangle {
+            x: 80px;
+            y: 25px;
+            width: 120px;
+            height: 60px;
+            background: #f59e0b;
+            border-radius: 8px;
+            drop-shadow-blur: 6px;
+            drop-shadow-color: #00000080;
+        }
+
+        Text {
+            x: 220px;
+            y: 30px;
+            text: "blue card: x \{blue.x / 1px}, y \{blue.y / 1px}; in the window at (\{Math.round(blue.absolute-position.x / 1px)}, \{Math.round(blue.absolute-position.y / 1px)})";
+        }
+    }
+}

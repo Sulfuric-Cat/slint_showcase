@@ -1,0 +1,77 @@
+// Values computed in C++ and used in bindings: a color, a description of a
+// color, styled text parsed from markdown, keys built from their names, and a
+// formatted number. Pure callbacks can be called from bindings, because they
+// promise not to change any state.
+// C++ side: the handlers at the end of NativeController's constructor,
+// src/showcase/controllers/native_controller.cpp.
+
+import { HorizontalBox, LineEdit, Slider } from "std-widgets.slint";
+
+export global CppValues {
+    pure callback contrast-color(background: color) -> color;
+    pure callback describe-color(c: color) -> string;
+    pure callback parse-markdown(source: string) -> styled-text;
+    pure callback keys-from-parts(parts: [string]) -> keys;
+    pure callback format-bytes(bytes: float) -> string;
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component ValuesFromCppExample inherits VerticalLayout {
+    property <color> picked: hsv(hue.value, 0.7, 0.85);
+
+    spacing: 8px;
+
+    hue := Slider {
+        minimum: 0;
+        maximum: 360;
+        value: 265;
+    }
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Rectangle {
+            width: 220px;
+            height: 40px;
+            border-radius: 6px;
+            background: root.picked;
+            Text {
+                text: CppValues.describe-color(root.picked);
+                // A pure callback used inside a binding: C++ picks black or white.
+                color: CppValues.contrast-color(root.picked);
+            }
+        }
+
+        Chip {
+            text: "Keys::from_parts(): \{CppValues.keys-from-parts(["Control", "Shift", "P"]).to-string()}";
+        }
+
+        Chip {
+            text: "format_bytes(): \{CppValues.format-bytes(hue.value * 1000000)}";
+        }
+    }
+
+    markdown := LineEdit {
+        text: "Markdown parsed **at run time** in *C++*: `StyledText::from_markdown()`";
+    }
+
+    StyledText {
+        text: CppValues.parse-markdown(markdown.text);
+    }
+}

@@ -51,7 +51,7 @@ bool contains_ignore_case(std::string_view haystack, std::string_view needle)
     if (needle.empty())
         return true;
     const auto it = std::search(haystack.begin(), haystack.end(), needle.begin(), needle.end(),
-                                [](char a, char b) { return lower(a) == lower(b); });
+        [](char a, char b) { return lower(a) == lower(b); });
     return it != haystack.end();
 }
 
@@ -78,8 +78,8 @@ bool natural_less(std::string_view a, std::string_view b)
     // Numbers sort before text.
     if (number_a.has_value() != number_b.has_value())
         return number_a.has_value();
-    return std::lexicographical_compare(a.begin(), a.end(), b.begin(), b.end(),
-                                        [](char x, char y) { return lower(x) < lower(y); });
+    return std::lexicographical_compare(
+        a.begin(), a.end(), b.begin(), b.end(), [](char x, char y) { return lower(x) < lower(y); });
 }
 
 std::string format_bytes(double bytes)

@@ -1,0 +1,70 @@
+// animation-tick() and Timer.
+// Uses: animation-tick() -> duration, Timer { interval, running, triggered }.
+
+import { Button, HorizontalBox, Switch } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component AnimationTickAndTimerExample inherits VerticalLayout {
+    property <int> timer-ticks;
+
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        running := Switch {
+            text: "Timer running";
+            checked: true;
+        }
+
+        Button {
+            text: "restart()";
+            clicked => {
+                timer.restart();
+                root.timer-ticks = 0;
+            }
+        }
+
+        Chip {
+            text: "triggered \{root.timer-ticks}x";
+        }
+
+        // A Timer is declared like an element but is not part of the scene.
+        timer := Timer {
+            interval: 500ms;
+            running: running.checked;
+            triggered => {
+                root.timer-ticks += 1;
+            }
+        }
+    }
+
+    Rectangle {
+        height: 46px;
+        // animation-tick() changes every frame, so bindings using it animate continuously.
+        for i in 24: Rectangle {
+            x: i * (parent.width / 24);
+            width: parent.width / 24 - 3px;
+            height: 8px + 30px * (0.5 + 0.5 * Math.sin(animation-tick() / 6ms * 1deg + i * 25deg));
+            y: parent.height - self.height;
+            border-radius: 2px;
+            background: hsv(200 + i * 5, 0.6, 0.9);
+        }
+    }
+}

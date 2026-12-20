@@ -1,0 +1,78 @@
+// StyledText: markdown with @markdown(), links, colors, interpolated values,
+// and text the user can select and copy.
+
+import { Button } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component StyledTextExample inherits VerticalLayout {
+    in-out property <string> clicked-link: "(click a link)";
+    property <color> highlight: #22c55e;
+    property <string> value: "a *starred* value";
+
+    spacing: 8px;
+
+    styled := StyledText {
+        text: @markdown(
+            "**Bold**, *italic*, ~~strikethrough~~, <u>underline</u> and `inline code`.\n\n"
+            "Links such as [slint.dev](https://slint.dev) call `link-clicked`. "
+            "Colors: <font color='#ef4444'>red</font>, <font color='\{root.highlight}'>interpolated</font>. "
+            "Interpolated values are escaped: \{root.value}.\n\n"
+            "1. ordered\n2. lists\n\n- and unordered\n- lists"
+        );
+        default-font-size: 13px;
+        link-color: #3b82f6;
+        // Lets the user select and copy with the mouse.
+        selectable: true;
+        link-clicked(url) => {
+            root.clicked-link = url;
+            // Opens the link with the system's default handler.
+            Platform.open-url(url);
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        Button {
+            text: "select-all()";
+            clicked => {
+                styled.select-all();
+            }
+        }
+
+        Button {
+            text: "copy()";
+            enabled: styled.has-selection;
+            clicked => {
+                styled.copy();
+            }
+        }
+
+        Button {
+            text: "clear-selection()";
+            clicked => {
+                styled.clear-selection();
+            }
+        }
+
+        Chip {
+            text: "last link: \{root.clicked-link}";
+        }
+    }
+}

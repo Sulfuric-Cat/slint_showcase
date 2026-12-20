@@ -1,0 +1,68 @@
+// Text.
+// Uses: font-size, font-weight, font-italic, letter-spacing, color, stroke.
+
+import { CheckBox, Palette, Slider } from "std-widgets.slint";
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component TextExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        size := Slider {
+            minimum: 10;
+            maximum: 40;
+            value: 22;
+        }
+
+        weight := Slider {
+            minimum: 100;
+            maximum: 900;
+            value: 600;
+        }
+
+        italic := CheckBox {
+            text: "italic";
+        }
+
+        outline := CheckBox {
+            text: "stroke";
+        }
+    }
+
+    Text {
+        text: "The quick brown fox jumps over the lazy dog";
+        font-size: size.value * 1px;
+        font-weight: weight.value;
+        font-italic: italic.checked;
+        letter-spacing: 0.5px;
+        color: outline.checked ? transparent : #3b82f6;
+        stroke: outline.checked ? #3b82f6 : transparent;
+        stroke-width: outline.checked ? 1.5px : 0px;
+        stroke-style: center;
+    }
+
+    Readout {
+        name: "font-weight";
+        value: "\{Math.round(weight.value)} - named weights live in FontWeight: bold = \{FontWeight.bold}, light = \{FontWeight.light}";
+    }
+}

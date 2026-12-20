@@ -1,0 +1,81 @@
+// GridLayout.
+// Uses: Row, row / col, rowspan / colspan, spacing-horizontal / -vertical.
+
+import { Palette } from "std-widgets.slint";
+
+component Block inherits Rectangle {
+    in property <string> label;
+
+    background: #3b82f6;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}
+
+component Stage inherits Rectangle {
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    background: #3b82f6.with-alpha(0.06);
+}
+
+export component GridLayoutExample inherits VerticalLayout {
+    spacing: 8px;
+
+    Stage {
+        GridLayout {
+            padding: 8px;
+            spacing-horizontal: 6px;
+            spacing-vertical: 6px;
+            Row {
+                Block {
+                    label: "Row 0";
+                }
+
+                Block {
+                    label: "colspan: 2";
+                    colspan: 2;
+                    background: #8b5cf6;
+                }
+            }
+
+            Row {
+                Block {
+                    label: "rowspan: 2";
+                    rowspan: 2;
+                    min-height: 60px;
+                    background: #f59e0b;
+                }
+
+                Block {
+                    label: "Row 1";
+                }
+
+                Block {
+                    label: "Row 1";
+                }
+            }
+
+            // Cells can also be placed explicitly.
+            Block {
+                label: "row: 2, col: 2";
+                row: 2;
+                col: 2;
+                background: #22c55e;
+            }
+
+            Block {
+                label: "row: 2, col: 1";
+                row: 2;
+                col: 1;
+                background: #ef4444;
+            }
+        }
+    }
+}

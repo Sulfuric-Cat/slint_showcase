@@ -6,25 +6,48 @@
 import { Palette, Button, VerticalBox } from "std-widgets.slint";
 import { Theme } from "common/kit.slint";
 import { HomePage, PageInfo } from "pages/home.slint";
-import { LanguagePage, Counter, Player, Mood } from "pages/language.slint";
+import { LanguagePage } from "pages/language.slint";
 import { ShapesPage } from "pages/shapes.slint";
 import { TextPage } from "pages/text.slint";
 import { GraphicsPage } from "pages/graphics.slint";
 import { LayoutsPage } from "pages/layouts.slint";
 import { WidgetsPage } from "pages/widgets.slint";
 import { ViewsPage } from "pages/views.slint";
-import { InputPage, DragDrop } from "pages/input.slint";
+import { InputPage } from "pages/input.slint";
 import { AnimationsPage } from "pages/animations.slint";
-import { ModelsPage, TodoStore, TableStore, TodoItem } from "pages/models.slint";
-import { WindowsPage, WindowState, WindowControl, ToolWindow, FramelessWindow, ConfirmDialog, TrayIcon } from "pages/windows.slint";
-import { NativePage, Native, WorkState, FractalView, BuildInfo } from "pages/native.slint";
-import { OpenGLPage, GlScene } from "pages/opengl.slint";
-import { PlaygroundPage, Playground } from "pages/playground.slint";
-import { I18nPage, I18n } from "pages/i18n.slint";
+import { ModelsPage } from "pages/models.slint";
+import { WindowsPage } from "pages/windows.slint";
+import { NativePage } from "pages/native.slint";
+import { OpenGLPage } from "pages/opengl.slint";
+import { PlaygroundPage } from "pages/playground.slint";
+import { I18nPage } from "pages/i18n.slint";
+
+// The globals, structs and top-level components the C++ code uses, each from
+// the example it belongs to. Exporting them here puts them in the generated app.h.
+import { Counter } from "@examples/language/globals.slint";
+import { Player, Mood } from "@examples/language/structs-and-enums.slint";
+import { DragDrop } from "@examples/input/drag-and-drop.slint";
+import { TodoStore, TodoItem } from "@examples/models/todo-list.slint";
+import { TableStore } from "@examples/models/table-and-custom-model.slint";
+import { WindowState, WindowInfo } from "@examples/windows/window-state.slint";
+import { ExtraWindows, ToolWindow, FramelessWindow, ConfirmDialog } from "@examples/windows/more-windows.slint";
+import { TrayControl, TrayIcon } from "@examples/windows/system-tray.slint";
+import { Snapshot } from "@examples/windows/snapshot.slint";
+import { BuildInformation, BuildInfo } from "@examples/cpp/build-information.slint";
+import { Worker, WorkState } from "@examples/cpp/worker-thread.slint";
+import { Clock } from "@examples/cpp/timer.slint";
+import { Fractal, FractalView } from "@examples/cpp/pixel-buffers.slint";
+import { ImageLoader } from "@examples/cpp/load-images.slint";
+import { CppValues } from "@examples/cpp/values-from-cpp.slint";
+import { GlScene } from "@examples/opengl/underlay.slint";
+import { Playground } from "@examples/playground/interpreter.slint";
+import { I18n } from "@examples/i18n/language-switch.slint";
 
 export {
-    Counter, Player, Mood, DragDrop, TodoStore, TableStore, TodoItem, WindowState, WindowControl,
-    ToolWindow, FramelessWindow, ConfirmDialog, TrayIcon, Native, WorkState, FractalView, BuildInfo,
+    Counter, Player, Mood, DragDrop, TodoStore, TodoItem, TableStore,
+    WindowState, WindowInfo, ExtraWindows, ToolWindow, FramelessWindow, ConfirmDialog,
+    TrayControl, TrayIcon, Snapshot,
+    BuildInformation, BuildInfo, Worker, WorkState, Clock, Fractal, FractalView, ImageLoader, CppValues,
     GlScene, Playground, I18n
 }
 
@@ -92,7 +115,7 @@ export component AppWindow inherits Window {
         root.current-page = Math.clamp(index, 0, root.pages.length - 1);
     }
 
-    title: "Slint Showcase — " + root.current-title + (WindowState.title-suffix.is-empty ? "" : " — " + WindowState.title-suffix);
+    title: "Slint Showcase - " + root.current-title + (WindowState.title-suffix.is-empty ? "" : " - " + WindowState.title-suffix);
     icon: @image-url("icons/logo.svg");
     preferred-width: 1180px;
     preferred-height: 800px;
@@ -251,9 +274,6 @@ export component AppWindow inherits Window {
             if root.current-page == 3: TextPage {
                 width: parent.width;
                 height: parent.height;
-                open-url(url) => {
-                    Platform.open-url(url);
-                }
             }
             if root.current-page == 4: GraphicsPage {
                 width: parent.width;
@@ -333,7 +353,7 @@ export component AppWindow inherits Window {
                 }
 
                 Text {
-                    text: "Slint \{Native.build.slint-version} · \{Native.build.compiler}\n\{Native.build.backend}";
+                    text: "Slint \{BuildInformation.build.slint-version} | \{BuildInformation.build.compiler}\n\{BuildInformation.build.backend}";
                     horizontal-alignment: center;
                     wrap: word-wrap;
                     color: Theme.muted;

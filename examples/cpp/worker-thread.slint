@@ -1,0 +1,91 @@
+// A worker thread that reports back to the UI.
+// C++ side: NativeController::start_work() and estimate_pi() in
+// src/showcase/controllers/native_controller.cpp. The thread never touches the UI:
+// it hands each update to slint::invoke_from_event_loop(), which runs it on the UI thread.
+
+import { Button, HorizontalBox, Palette, ProgressIndicator } from "std-widgets.slint";
+
+export enum WorkState { idle, running, finished, cancelled }
+
+export global Worker {
+    callback start();
+    callback cancel();
+    in property <WorkState> state;
+    in property <float> progress;
+    in property <string> result: "not started";
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component WorkerThreadExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        Button {
+            text: "Start";
+            enabled: Worker.state != WorkState.running;
+            clicked => {
+                Worker.start();
+            }
+        }
+
+        Button {
+            text: "Cancel";
+            enabled: Worker.state == WorkState.running;
+            clicked => {
+                Worker.cancel();
+            }
+        }
+
+        ProgressIndicator {
+            horizontal-stretch: 1;
+            progress: Worker.progress;
+        }
+
+        Chip {
+            text: Worker.state == WorkState.running ? "running" : Worker.state == WorkState.finished ? "finished" : Worker.state == WorkState.cancelled ? "cancelled" : "idle";
+            tint: Worker.state == WorkState.finished ? #22c55e : Worker.state == WorkState.cancelled ? #ef4444 : #3b82f6;
+        }
+    }
+
+    Readout {
+        name: "result";
+        value: Worker.result;
+    }
+}

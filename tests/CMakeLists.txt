@@ -31,3 +31,23 @@ if(_showcase_has_testing AND _showcase_has_experimental)
 else()
     message(STATUS "Tests: this Slint lacks SLINT_FEATURE_TESTING or SLINT_FEATURE_EXPERIMENTAL; skipping the UI tests")
 endif()
+
+# --- Every file in examples/ compiles on its own ----------------------------------
+
+# One test per example: tools/check-example.cmake checks that the file imports
+# nothing from this repository and compiles in a window of its own, as it would
+# when copied into another project.
+file(GLOB_RECURSE showcase_examples CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/examples/*.slint")
+foreach(example IN LISTS showcase_examples)
+    file(RELATIVE_PATH name "${PROJECT_SOURCE_DIR}/examples" "${example}")
+    get_filename_component(area "${name}" DIRECTORY)
+    add_test(
+        NAME "example ${name}"
+        COMMAND "${CMAKE_COMMAND}"
+                "-DEXAMPLE=${example}"
+                "-DCOMPILER=$<TARGET_FILE:Slint::slint-compiler>"
+                "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/examples/${area}"
+                -P "${PROJECT_SOURCE_DIR}/tools/check-example.cmake"
+    )
+    set_tests_properties("example ${name}" PROPERTIES LABELS examples)
+endforeach()

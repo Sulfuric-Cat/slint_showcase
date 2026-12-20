@@ -1,0 +1,114 @@
+// Palette and StyleMetrics.
+// Uses: Palette.*, Palette.color-scheme, StyleMetrics.layout-spacing / -padding.
+
+import { Button, HorizontalBox, Palette, StyleMetrics } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+component PaletteSwatch inherits VerticalLayout {
+    in property <string> name;
+    in property <brush> brush;
+
+    spacing: 2px;
+    Rectangle {
+        height: 28px;
+        min-width: 76px;
+        background: root.brush;
+        border-width: 1px;
+        border-color: Palette.border;
+        border-radius: 4px;
+    }
+
+    Text {
+        text: root.name;
+        font-size: 10px;
+        horizontal-alignment: center;
+    }
+}
+
+export component PaletteAndStyleMetricsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        PaletteSwatch {
+            name: "background";
+            brush: Palette.background;
+        }
+
+        PaletteSwatch {
+            name: "foreground";
+            brush: Palette.foreground;
+        }
+
+        PaletteSwatch {
+            name: "alternate-bg";
+            brush: Palette.alternate-background;
+        }
+
+        PaletteSwatch {
+            name: "control-bg";
+            brush: Palette.control-background;
+        }
+
+        PaletteSwatch {
+            name: "accent-bg";
+            brush: Palette.accent-background;
+        }
+
+        PaletteSwatch {
+            name: "selection-bg";
+            brush: Palette.selection-background;
+        }
+
+        PaletteSwatch {
+            name: "border";
+            brush: Palette.border;
+        }
+    }
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Dark";
+            clicked => {
+                Palette.color-scheme = ColorScheme.dark;
+            }
+        }
+
+        Button {
+            text: "Light";
+            clicked => {
+                Palette.color-scheme = ColorScheme.light;
+            }
+        }
+
+        Button {
+            text: "Follow system";
+            clicked => {
+                Palette.color-scheme = ColorScheme.unknown;
+            }
+        }
+
+        Chip {
+            text: "layout-spacing \{StyleMetrics.layout-spacing / 1px}px | layout-padding \{StyleMetrics.layout-padding / 1px}px";
+        }
+    }
+}

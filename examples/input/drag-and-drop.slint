@@ -1,0 +1,141 @@
+// Drag and drop: DragArea is the source, DropArea the target.
+// The payload is a data-transfer value, which Slint code can't look into:
+// C++ creates and reads it through the DragDrop global below
+// (src/showcase/controllers/input_controller.cpp in this repository).
+
+import { Button, Palette } from "std-widgets.slint";
+
+export global DragDrop {
+    pure callback text-to-transfer(text: string) -> data-transfer;
+    pure callback transfer-to-text(data: data-transfer) -> string;
+    pure callback accepts(data: data-transfer) -> bool;
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export component DragAndDropExample inherits VerticalLayout {
+    property <[string]> shelf: ["Apple", "Banana", "Cherry", "Date"];
+    property <[string]> basket: [];
+    property <string> drop-log: "drag a fruit into the basket (hold Ctrl to copy)";
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        Rectangle {
+            height: 86px;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: Palette.border;
+            HorizontalLayout {
+                padding: 10px;
+                spacing: 8px;
+                alignment: start;
+                for fruit[i] in root.shelf: Rectangle {
+                    width: 76px;
+                    border-radius: 6px;
+                    background: #22c55e.with-alpha(0.3);
+                    // Dim the source while its drag is in flight.
+                    opacity: drag.dragging ? 0.4 : 1;
+                    Text {
+                        text: fruit;
+                    }
+
+                    drag := DragArea {
+                        data: DragDrop.text-to-transfer(fruit);
+                        allow-move: true;
+                        allow-copy: true;
+                        drag-finished(action) => {
+                            // A move removes the source; a copy leaves it.
+                            if action == DragAction.move {
+                                root.shelf.remove(i);
+                            }
+                        }
+                    }
+                }
+                if root.shelf.length == 0: Button {
+                    text: "Restock";
+                    clicked => {
+                        root.shelf = ["Apple", "Banana", "Cherry", "Date"];
+                        root.basket = [];
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 86px;
+            border-radius: 6px;
+            border-width: 2px;
+            border-color: drop.has-drag ? #22c55e : Palette.border;
+            background: drop.has-drag ? #22c55e.with-alpha(0.15) : transparent;
+            drop := DropArea {
+                can-drop(event) => {
+                    // Runs while hovering; decides the cursor and `has-drag`.
+                    DragDrop.accepts(event.data) ? event.proposed-action : DragAction.none
+                }
+                dropped(event) => {
+                    root.basket.push(DragDrop.transfer-to-text(event.data));
+                    root.drop-log = "dropped \"\{DragDrop.transfer-to-text(event.data)}\" (\{event.proposed-action == DragAction.copy ? "copy" : "move"})";
+                    return event.proposed-action;
+                }
+            }
+
+            HorizontalLayout {
+                padding: 10px;
+                spacing: 6px;
+                alignment: start;
+                cross-axis-alignment: center;
+                Text {
+                    text: "Basket:";
+                    vertical-alignment: center;
+                }
+
+                for fruit in root.basket: Chip {
+                    text: fruit;
+                    tint: #f59e0b;
+                }
+            }
+        }
+    }
+
+    Readout {
+        name: "last drop";
+        value: root.drop-log;
+    }
+}

@@ -75,7 +75,7 @@ TEST_CASE("mistakes are reported instead of guessed at", "[options]")
 TEST_CASE("to_string names every backend choice", "[options]")
 {
     for (const BackendChoice choice : { BackendChoice::Auto, BackendChoice::Default, BackendChoice::OpenGL,
-                                        BackendChoice::Software, BackendChoice::Glfw }) {
+             BackendChoice::Software, BackendChoice::Glfw }) {
         const std::string_view name = to_string(choice);
         CHECK(parse({ "--backend", name }).backend == choice);
     }

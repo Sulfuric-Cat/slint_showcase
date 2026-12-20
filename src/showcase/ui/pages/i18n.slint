@@ -1,247 +1,46 @@
 // Translations with @tr() and bundled .po files; accessibility properties and
 // keyboard focus handling for custom controls.
+// Each card shows one file of examples/.
 
-import { Button, SpinBox, LineEdit, HorizontalBox, VerticalBox, Palette } from "std-widgets.slint";
-import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
-
-// Implemented in src/showcase/controllers/i18n_controller.cpp.
-export global I18n {
-    in property <string> language: "en";
-    in property <[{code: string, name: string}]> languages: [
-        { code: "en", name: "English" },
-        { code: "de", name: "Deutsch" },
-        { code: "fr", name: "Français" },
-    ];
-    // Calls slint::select_bundled_translation().
-    callback select-language(code: string);
-}
-
-// A custom control made accessible: screen readers see a slider with a value,
-// and it can be operated with the keyboard.
-component Rating inherits Rectangle {
-    in-out property <int> value: 3;
-    in property <int> maximum: 5;
-    in property <string> label;
-
-    height: 36px;
-    width: self.maximum * 34px + 8px;
-    border-radius: 6px;
-    border-width: scope.has-focus ? 2px : 0px;
-    border-color: Theme.accent;
-    // Focusing the control focuses its FocusScope.
-    forward-focus: scope;
-
-    accessible-role: slider;
-    accessible-label: root.label;
-    accessible-description: "Rate from 0 to \{root.maximum} stars";
-    accessible-value: root.value;
-    accessible-value-minimum: 0;
-    accessible-value-maximum: root.maximum;
-    accessible-value-step: 1;
-    accessible-action-increment => {
-        root.value = Math.min(root.maximum, root.value + 1);
-    }
-    accessible-action-decrement => {
-        root.value = Math.max(0, root.value - 1);
-    }
-    accessible-action-set-value(text) => {
-        if text.is-float() {
-            root.value = Math.clamp(Math.round(text.to-float()), 0, root.maximum);
-        }
-    }
-
-    scope := FocusScope {
-        key-pressed(event) => {
-            if event.text == Key.RightArrow || event.text == Key.UpArrow {
-                root.value = Math.min(root.maximum, root.value + 1);
-                return accept;
-            }
-            if event.text == Key.LeftArrow || event.text == Key.DownArrow {
-                root.value = Math.max(0, root.value - 1);
-                return accept;
-            }
-            return reject;
-        }
-    }
-
-    HorizontalLayout {
-        padding: 4px;
-        spacing: 2px;
-        for i in root.maximum: Image {
-            width: 32px;
-            source: @image-url("icons/star.svg");
-            colorize: i < root.value ? Theme.warm : Palette.border;
-            TouchArea {
-                clicked => {
-                    root.value = i + 1;
-                    scope.focus();
-                }
-            }
-        }
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { LanguageSwitchExample } from "@examples/i18n/language-switch.slint";
+import { TranslatedStringsExample } from "@examples/i18n/translated-strings.slint";
+import { AccessibilityExample } from "@examples/i18n/accessibility.slint";
+import { KeyboardFocusExample } from "@examples/i18n/keyboard-focus.slint";
 
 export component I18nPage inherits Page {
     title: "Translations and accessibility";
     summary: "@tr() strings bundled from gettext .po files and switched at run time; accessible-* properties, focus forwarding and keyboard navigation.";
 
-    property <int> files: 3;
-
     Demo {
         title: "Language";
         feature: "slint::select_bundled_translation(), SLINT_BUNDLE_TRANSLATIONS";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            for lang in I18n.languages: Button {
-                text: lang.name;
-                checkable: true;
-                checked: I18n.language == lang.code;
-                clicked => {
-                    I18n.select-language(lang.code);
-                    self.checked = I18n.language == lang.code;
-                }
-            }
+        source: "examples/i18n/language-switch.slint";
 
-            Chip {
-                text: "decimal separator: \"\{Platform.decimal-separator}\"";
-            }
-        }
+        LanguageSwitchExample { }
     }
 
     Demo {
         title: "Translated strings";
-        feature: "@tr(\"…\"), placeholders, plurals (% n), context (=>)";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            who := LineEdit {
-                text: "Ada";
-                width: 140px;
-            }
+        feature: "@tr(\"...\"), placeholders, plurals (% n), context (=>)";
+        source: "examples/i18n/translated-strings.slint";
 
-            SpinBox {
-                minimum: 0;
-                maximum: 99;
-                value <=> root.files;
-            }
-        }
-
-        Row {
-            name: "@tr(\"…\")";
-            value: @tr("Welcome to the Slint showcase");
-        }
-
-        Row {
-            name: "placeholder {}";
-            value: @tr("Hello, {}!", who.text);
-        }
-
-        Row {
-            name: "plural | … % n";
-            value: @tr("{n} file selected" | "{n} files selected" % root.files);
-        }
-
-        Row {
-            name: "context =>";
-            // The same English word needs different translations by context.
-            value: @tr("Menu" => "Open") + " / " + @tr("Shop sign" => "Open");
-        }
-
-        Row {
-            name: "positional {0} {1}";
-            value: @tr("{0} of {1} done", root.files, 99);
-        }
+        TranslatedStringsExample { }
     }
 
     Demo {
         title: "Accessibility";
         feature: "accessible-role, -label, -description, -value(-minimum / -maximum / -step), accessible-action-*";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            rating := Rating {
-                label: "Quality rating";
-            }
+        source: "examples/i18n/accessibility.slint";
 
-            Text {
-                text: "A custom control exposed as a slider: screen readers announce “Quality rating, \{rating.value}”, and assistive tools can increment, decrement or set it.";
-                wrap: word-wrap;
-                vertical-alignment: center;
-            }
-        }
-
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Rectangle {
-                width: 120px;
-                height: 30px;
-                border-radius: 15px;
-                background: live.pressed ? Theme.accent.darker(0.3) : Theme.accent;
-                accessible-role: button;
-                accessible-label: "Save";
-                accessible-action-default => {
-                    live.clicked();
-                }
-                Text {
-                    text: "Save";
-                    color: white;
-                }
-
-                live := TouchArea {
-                    property <int> count;
-                    clicked => {
-                        self.count += 1;
-                    }
-                }
-            }
-
-            Text {
-                text: "Saved \{live.count} times";
-                vertical-alignment: center;
-                // Changes to this text are announced without moving the focus.
-                accessible-role: text;
-                accessible-live-region: polite;
-            }
-        }
+        AccessibilityExample { }
     }
 
     Demo {
         title: "Keyboard focus";
         feature: "forward-focus, focus(), clear-focus(), Tab navigation, FocusScope";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "rating.focus()";
-                clicked => {
-                    // forward-focus sends this to the control's inner FocusScope.
-                    rating.focus();
-                }
-            }
+        source: "examples/i18n/keyboard-focus.slint";
 
-            first := LineEdit {
-                placeholder-text: "Tab moves on…";
-                width: 150px;
-            }
-
-            LineEdit {
-                placeholder-text: "…Shift+Tab moves back";
-                width: 170px;
-            }
-
-            Button {
-                text: "first.clear-focus()";
-                clicked => {
-                    first.clear-focus();
-                }
-            }
-        }
-
-        Text {
-            text: "Focus the rating, then use the arrow keys.";
-            color: Theme.muted;
-        }
+        KeyboardFocusExample { }
     }
 }

@@ -8,8 +8,9 @@
 
 namespace showcase {
 
-/// Backs the Run-time playground page with slint::interpreter. When Slint was
-/// built without the interpreter, the page is told that it is unavailable.
+/// Implements the Playground global of examples/playground/interpreter.slint with
+/// slint::interpreter. When Slint was built without the interpreter, the example
+/// is told that it is unavailable.
 class PlaygroundController
 {
 public:

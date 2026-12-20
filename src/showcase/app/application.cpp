@@ -7,7 +7,7 @@
 #include "showcase/controllers/windows_controller.h"
 
 #if defined(SHOWCASE_HAS_OPENGL)
-#    include "showcase/gl/underlay.h"
+#include "showcase/gl/underlay.h"
 #endif
 
 #include <algorithm>

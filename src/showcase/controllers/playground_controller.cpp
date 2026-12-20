@@ -6,7 +6,7 @@
 #include <vector>
 
 #if defined(SLINT_FEATURE_INTERPRETER)
-#    include <slint-interpreter.h>
+#include <slint-interpreter.h>
 #endif
 
 namespace showcase {
@@ -78,12 +78,11 @@ struct PlaygroundController::State
         std::vector<slint::SharedString> diagnostics;
         for (const interpreter::Diagnostic &diagnostic : compiler.diagnostics()) {
             const char *level = diagnostic.level == interpreter::DiagnosticLevel::Error ? "error"
-                    : diagnostic.level == interpreter::DiagnosticLevel::Warning ? "warning"
-                                                                               : "note";
+                : diagnostic.level == interpreter::DiagnosticLevel::Warning             ? "warning"
+                                                                                        : "note";
             // The page colours lines by this leading word.
             diagnostics.emplace_back(std::string(level) + " " + std::to_string(diagnostic.line) + ":"
-                                     + std::to_string(diagnostic.column) + "  "
-                                     + std::string(std::string_view(diagnostic.message)));
+                + std::to_string(diagnostic.column) + "  " + std::string(std::string_view(diagnostic.message)));
         }
         playground.set_diagnostics(to_model(std::move(diagnostics)));
 
@@ -97,7 +96,7 @@ struct PlaygroundController::State
         std::vector<slint::SharedString> members;
         for (const interpreter::PropertyDescriptor &property : definition->properties()) {
             members.emplace_back("property " + std::string(std::string_view(property.property_name)) + ": "
-                                 + type_name(property.property_type));
+                + type_name(property.property_type));
         }
         for (const slint::SharedString &callback : definition->callbacks())
             members.emplace_back("callback " + std::string(std::string_view(callback)));
@@ -111,7 +110,7 @@ struct PlaygroundController::State
             if (const auto window = weak.lock()) {
                 const double count = arguments.empty() ? 0.0 : arguments[0].to_number().value_or(0.0);
                 (*window)->global<ui::Playground>().set_last_callback(
-                        slint::SharedString("pressed(" + std::to_string(static_cast<int>(count)) + ")"));
+                    slint::SharedString("pressed(" + std::to_string(static_cast<int>(count)) + ")"));
             }
             return interpreter::Value();
         });
@@ -119,8 +118,8 @@ struct PlaygroundController::State
         preview = std::move(instance);
 
         playground.set_compiled(true);
-        playground.set_status(slint::SharedString("Compiled “" + std::string(std::string_view(definition->name()))
-                                                  + "” and opened it in its own window."));
+        playground.set_status(slint::SharedString(
+            "Compiled '" + std::string(std::string_view(definition->name())) + "' and opened it in its own window."));
     }
 };
 
@@ -147,7 +146,7 @@ PlaygroundController::PlaygroundController(const slint::ComponentHandle<ui::AppW
         // Returns false when the component has no such property or the type does not fit.
         if (!(*state->preview)->set_property("greeting", interpreter::Value(text))) {
             if (const auto window = state->app.lock())
-                (*window)->global<ui::Playground>().set_status("The component has no string property “greeting”.");
+                (*window)->global<ui::Playground>().set_status("The component has no string property 'greeting'.");
         }
     });
 }

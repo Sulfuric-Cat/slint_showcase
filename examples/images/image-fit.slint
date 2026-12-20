@@ -1,0 +1,102 @@
+// Image fit.
+// Uses: @image-url(), image-fit, horizontal-/vertical-alignment.
+// Needs, relative to this file: ../../data/images/landscape.png.
+
+import { Palette } from "std-widgets.slint";
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+component Framed inherits Rectangle {
+    in property <string> label;
+
+    width: 150px;
+    height: 110px;
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    clip: true;
+    @children
+    Rectangle {
+        y: parent.height - self.height;
+        height: 18px;
+        background: #000000a0;
+        Text {
+            text: root.label;
+            color: white;
+            font-size: 10px;
+        }
+    }
+}
+
+export component ImageFitExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        Framed {
+            label: "fill";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/landscape.png");
+                image-fit: fill;
+            }
+        }
+
+        Framed {
+            label: "contain";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/landscape.png");
+                image-fit: contain;
+            }
+        }
+
+        Framed {
+            label: "cover";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/landscape.png");
+                image-fit: cover;
+            }
+        }
+
+        Framed {
+            label: "preserve, top left";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/landscape.png");
+                image-fit: preserve;
+                horizontal-alignment: left;
+                vertical-alignment: top;
+            }
+        }
+    }
+
+    Readout {
+        name: "intrinsic size";
+        value: "\{@image-url("../../data/images/landscape.png").width} x \{@image-url("../../data/images/landscape.png").height} px";
+    }
+}

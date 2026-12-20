@@ -28,7 +28,7 @@ int main(int argc, char **argv)
     const auto backend = showcase::select_backend(options.backend, error);
     if (!backend) {
         std::fprintf(stderr, "Cannot use the '%s' backend: %s\n",
-                     std::string(showcase::core::to_string(options.backend)).c_str(), error.c_str());
+            std::string(showcase::core::to_string(options.backend)).c_str(), error.c_str());
         return EXIT_FAILURE;
     }
 

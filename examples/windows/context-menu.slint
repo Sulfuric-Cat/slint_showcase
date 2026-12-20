@@ -1,0 +1,57 @@
+// Context menu.
+// Uses: ContextMenuArea { Menu { MenuItem, MenuSeparator, sub-Menu } } - icon, checkable, enabled (shortcuts: see the menu bar).
+// Needs, relative to this file: ../../data/icons/star.svg.
+
+export component ContextMenuExample inherits VerticalLayout {
+    property <string> menu-log: "right-click the box (or press the Menu key)";
+    property <bool> wrap-enabled: true;
+
+    spacing: 8px;
+
+    Rectangle {
+        height: 64px;
+        border-radius: 6px;
+        background: #3b82f6.with-alpha(0.1);
+        ContextMenuArea {
+            Menu {
+                MenuItem {
+                    title: "Copy";
+                    icon: @image-url("../../data/icons/star.svg");
+                    activated => {
+                        root.menu-log = "Copy";
+                    }
+                }
+
+                MenuItem {
+                    title: "Paste";
+                    enabled: false;
+                }
+
+                MenuSeparator { }
+
+                MenuItem {
+                    title: "Word wrap";
+                    checkable: true;
+                    checked <=> root.wrap-enabled;
+                    activated => {
+                        root.menu-log = "Word wrap: \{root.wrap-enabled ? "on" : "off"}";
+                    }
+                }
+
+                Menu {
+                    title: "Send to";
+                    for target in ["Desktop", "Printer", "Mail recipient"]: MenuItem {
+                        title: target;
+                        activated => {
+                            root.menu-log = "Send to -> \{target}";
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: root.menu-log;
+            }
+        }
+    }
+}

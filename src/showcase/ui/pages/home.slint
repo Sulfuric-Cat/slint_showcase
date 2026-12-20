@@ -1,8 +1,8 @@
 // Landing page: what the showcase is, where it runs and what each page covers.
 
 import { Button, AboutSlint, HorizontalBox, Palette } from "std-widgets.slint";
-import { Page, Demo, Row, Chip, Theme } from "../common/kit.slint";
-import { Native } from "native.slint";
+import { Page, Demo, Row, Theme } from "../common/kit.slint";
+import { BuildInformation } from "@examples/cpp/build-information.slint";
 
 export struct PageInfo {
     title: string,
@@ -57,7 +57,7 @@ export component HomePage inherits Page {
     callback open-page(index: int);
 
     title: "Slint showcase";
-    summary: "A tour of Slint \{Native.build.slint-version} written in C++: every page demonstrates one area of the toolkit and names the API it uses.";
+    summary: "A tour of Slint \{BuildInformation.build.slint-version} written in C++: every page demonstrates one area of the toolkit and names the API it uses.";
 
     HorizontalLayout {
         spacing: Theme.gap;
@@ -77,12 +77,12 @@ export component HomePage inherits Page {
 
             Row {
                 name: "Backend";
-                value: Native.build.backend;
+                value: BuildInformation.build.backend;
             }
 
             Row {
                 name: "C++ compiler";
-                value: Native.build.compiler;
+                value: BuildInformation.build.compiler;
             }
 
             HorizontalBox {
@@ -118,7 +118,7 @@ export component HomePage inherits Page {
 
     Demo {
         title: "Pages";
-        feature: "FlexboxLayout of cards — resize the window to see them wrap";
+        feature: "FlexboxLayout of cards - resize the window to see them wrap";
         FlexboxLayout {
             spacing: 10px;
             for info[index] in root.pages: PageCard {

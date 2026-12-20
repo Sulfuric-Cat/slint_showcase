@@ -1,0 +1,50 @@
+// Widget layouts.
+// Uses: HorizontalBox, VerticalBox, GridBox, GroupBox - layouts with the style's spacing and padding.
+
+import { Button, GridBox, GroupBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+export component WidgetLayoutsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        GroupBox {
+            title: "VerticalBox";
+            VerticalBox {
+                Button {
+                    text: "One";
+                }
+
+                Button {
+                    text: "Two";
+                }
+            }
+        }
+
+        GroupBox {
+            title: "GridBox";
+            GridBox {
+                Row {
+                    Text {
+                        text: "Name";
+                        vertical-alignment: center;
+                    }
+
+                    Button {
+                        text: "Browse...";
+                    }
+                }
+
+                Row {
+                    Text {
+                        text: "Mode";
+                        vertical-alignment: center;
+                    }
+
+                    Button {
+                        text: "Change...";
+                    }
+                }
+            }
+        }
+    }
+}

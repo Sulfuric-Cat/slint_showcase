@@ -1,0 +1,38 @@
+// Switching between bundled translations at run time.
+// The I18n global is implemented in C++, which calls
+// slint::select_bundled_translation() (src/showcase/controllers/input_controller.cpp
+// in this repository). Bundle the .po files with the SLINT_BUNDLE_TRANSLATIONS
+// target property in CMake.
+
+import { Button, HorizontalBox } from "std-widgets.slint";
+
+export global I18n {
+    in property <string> language: "en";
+    in property <[{code: string, name: string}]> languages: [
+        { code: "en", name: "English" },
+        { code: "de", name: "Deutsch" },
+        { code: "fr", name: "Français" },
+    ];
+    callback select-language(code: string);
+}
+
+export component LanguageSwitchExample inherits HorizontalBox {
+    alignment: start;
+    padding: 0px;
+
+    for lang in I18n.languages: Button {
+        text: lang.name;
+        checkable: true;
+        checked: I18n.language == lang.code;
+        clicked => {
+            I18n.select-language(lang.code);
+            // A click toggles a checkable button: show the current language again.
+            self.checked = I18n.language == lang.code;
+        }
+    }
+
+    Text {
+        vertical-alignment: center;
+        text: "decimal separator: \"\{Platform.decimal-separator}\"";
+    }
+}

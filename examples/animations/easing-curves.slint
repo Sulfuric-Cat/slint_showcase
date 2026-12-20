@@ -1,0 +1,111 @@
+// Easing curves.
+// Uses: linear, ease-*, cubic-bezier(), ease-out-bounce, ease-out-elastic, spring(bounce).
+
+import { Button, HorizontalBox, Palette } from "std-widgets.slint";
+
+// One lane of the easing gallery: a dot that travels when `on` flips.
+component EasingLane inherits Rectangle {
+    in property <string> name;
+    in property <easing> curve;
+    in property <bool> on;
+
+    height: 22px;
+    Text {
+        x: 0px;
+        width: 130px;
+        text: root.name;
+        font-size: 11px;
+        color: Palette.foreground.with-alpha(0.65);
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        x: 134px;
+        y: parent.height / 2;
+        width: parent.width - 134px;
+        height: 1px;
+        background: Palette.border;
+    }
+
+    Rectangle {
+        x: root.on ? parent.width - self.width : 134px;
+        y: (parent.height - self.height) / 2;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: #3b82f6;
+        animate x {
+            duration: 1200ms;
+            easing: root.curve;
+        }
+    }
+}
+
+export component EasingCurvesExample inherits VerticalLayout {
+    property <bool> moved;
+
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: root.moved ? "Back" : "Run";
+            clicked => {
+                root.moved = !root.moved;
+            }
+        }
+    }
+
+    VerticalLayout {
+        spacing: 2px;
+        EasingLane {
+            name: "linear";
+            curve: linear;
+            on: root.moved;
+        }
+
+        EasingLane {
+            name: "ease-in-out";
+            curve: ease-in-out;
+            on: root.moved;
+        }
+
+        EasingLane {
+            name: "ease-out-expo";
+            curve: ease-out-expo;
+            on: root.moved;
+        }
+
+        EasingLane {
+            name: "ease-in-out-back";
+            curve: ease-in-out-back;
+            on: root.moved;
+        }
+
+        EasingLane {
+            name: "ease-out-bounce";
+            curve: ease-out-bounce;
+            on: root.moved;
+        }
+
+        EasingLane {
+            name: "ease-out-elastic";
+            curve: ease-out-elastic;
+            on: root.moved;
+        }
+
+        EasingLane {
+            name: "cubic-bezier(.2,1.6,.4,1)";
+            curve: cubic-bezier(0.2, 1.6, 0.4, 1);
+            on: root.moved;
+        }
+
+        // A physics-based curve that keeps its velocity when the target changes.
+        EasingLane {
+            name: "spring(0.5)";
+            curve: spring(0.5);
+            on: root.moved;
+        }
+    }
+}

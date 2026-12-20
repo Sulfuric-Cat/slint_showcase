@@ -1,0 +1,77 @@
+// FlexboxLayout.
+// Uses: flex-direction, flex-wrap, alignment, cross-axis-line-alignment, layout-order.
+
+import { ComboBox, Palette, Slider, Switch } from "std-widgets.slint";
+
+component Block inherits Rectangle {
+    in property <string> label;
+
+    background: #3b82f6;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}
+
+component Stage inherits Rectangle {
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    background: #3b82f6.with-alpha(0.06);
+}
+
+export component FlexboxLayoutExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        direction := ComboBox {
+            model: ["row", "row-reverse", "column", "column-reverse"];
+            current-index: 0;
+        }
+
+        wrap-mode := ComboBox {
+            model: ["wrap", "no-wrap", "wrap-reverse"];
+            current-index: 0;
+        }
+
+        reorder := Switch {
+            text: "layout-order: move #1 last";
+        }
+
+        flex-width := Slider {
+            minimum: 160;
+            maximum: 640;
+            value: 380;
+        }
+    }
+
+    HorizontalLayout {
+        alignment: start;
+        Stage {
+            width: flex-width.value * 1px;
+            height: 150px;
+            // Children wrap onto the next line when they do not fit.
+            FlexboxLayout {
+                padding: 8px;
+                spacing: 6px;
+                flex-direction: direction.current-index == 0 ? row : direction.current-index == 1 ? row-reverse : direction.current-index == 2 ? column : column-reverse;
+                flex-wrap: wrap-mode.current-index == 0 ? wrap : wrap-mode.current-index == 1 ? no-wrap : wrap-reverse;
+                cross-axis-alignment: start;
+                for i in 9: Block {
+                    label: "#\{i + 1}";
+                    width: 44px + Math.mod(i, 3) * 18px;
+                    height: 30px;
+                    background: i == 0 ? #ef4444 : Math.mod(i, 2) == 0 ? #3b82f6 : #8b5cf6;
+                    // Lower values come first; equal values keep declaration order.
+                    layout-order: i == 0 && reorder.checked ? 1 : 0;
+                }
+            }
+        }
+    }
+}

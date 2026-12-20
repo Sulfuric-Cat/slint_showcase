@@ -1,0 +1,49 @@
+// Structs with default field values, enums, and anonymous structs.
+
+import { LineEdit, SpinBox, ComboBox } from "std-widgets.slint";
+
+export enum Mood { happy, neutral, grumpy }
+
+export struct Player {
+    // Fields without a value of their own get these defaults.
+    name: string = "anonymous",
+    score: int,
+    mood: Mood = Mood.neutral,
+    tags: [string],
+}
+
+export component StructsAndEnumsExample inherits VerticalLayout {
+    in-out property <Player> player: { name: "Ada", score: 7, tags: ["admin", "beta"] };
+    property <{x: int, y: int}> point: { x: 4, y: 2 };
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 8px;
+
+        LineEdit {
+            text <=> root.player.name;
+        }
+
+        SpinBox {
+            value <=> root.player.score;
+        }
+
+        ComboBox {
+            model: ["happy", "neutral", "grumpy"];
+            current-index: 1;
+            selected(value) => {
+                // Enum values are inferred from the expected type: no `Mood.` prefix needed.
+                root.player.mood = value == "happy" ? happy : value == "grumpy" ? grumpy : neutral;
+            }
+        }
+    }
+
+    Text {
+        text: "\{root.player.name} scored \{root.player.score} and is \{root.player.mood == Mood.happy ? "happy" : root.player.mood == Mood.grumpy ? "grumpy" : "neutral"}; \{root.player.tags.length} tags";
+    }
+
+    Text {
+        text: "anonymous struct: { x: \{root.point.x}, y: \{root.point.y} }";
+    }
+}

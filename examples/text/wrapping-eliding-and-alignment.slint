@@ -1,0 +1,62 @@
+// Wrapping, eliding and alignment.
+// Uses: wrap, overflow, max-lines, line-height-factor, horizontal-alignment.
+
+import { ComboBox, Palette, Slider } from "std-widgets.slint";
+
+export component WrappingElidingAndAlignmentExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        box-width := Slider {
+            minimum: 120;
+            maximum: 520;
+            value: 300;
+        }
+
+        line-height := Slider {
+            minimum: 0.8;
+            maximum: 2;
+            value: 1.2;
+        }
+
+        align := ComboBox {
+            model: ["left", "center", "right"];
+            current-index: 0;
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 12px;
+        alignment: start;
+        Rectangle {
+            width: box-width.value * 1px;
+            border-width: 1px;
+            border-color: Palette.border;
+            VerticalLayout {
+                padding: 6px;
+                spacing: 6px;
+                Text {
+                    text: "word-wrap: Slint lays out paragraphs and breaks lines between words to fit the available width.";
+                    wrap: word-wrap;
+                    line-height-factor: line-height.value;
+                    horizontal-alignment: align.current-index == 0 ? left : align.current-index == 1 ? center : right;
+                }
+
+                Text {
+                    text: "max-lines: 2 - this paragraph is longer than two lines, so the rest of it is cut off and ends with an ellipsis because overflow is elide.";
+                    wrap: word-wrap;
+                    max-lines: 2;
+                    overflow: elide;
+                    color: #8b5cf6;
+                }
+
+                Text {
+                    text: "overflow: elide keeps a single line and adds an ellipsis";
+                    overflow: elide;
+                    color: #f59e0b;
+                }
+            }
+        }
+    }
+}

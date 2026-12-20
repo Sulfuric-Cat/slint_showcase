@@ -1,0 +1,191 @@
+// More top-level windows: each one is a component that inherits Window (or
+// Dialog), created and shown from C++. FramelessWindow draws its own title bar
+// and lets the user move it with WindowMoveArea. ConfirmDialog places its
+// StandardButtons in the platform's order.
+// C++ side: open_tool_window(), open_frameless_window() and open_dialog() in
+// src/showcase/controllers/windows_controller.cpp.
+
+import { Button, CheckBox, HorizontalBox, Palette, StandardButton, VerticalBox } from "std-widgets.slint";
+
+export global ExtraWindows {
+    callback open-tool-window();
+    callback open-frameless-window();
+    callback open-dialog();
+    in property <string> dialog-result: "(not opened yet)";
+    in property <bool> supported: true;
+}
+
+export component ToolWindow inherits Window {
+    in property <int> number: 1;
+    callback close-me();
+
+    title: "Tool window #\{root.number}";
+    preferred-width: 300px;
+    preferred-height: 170px;
+    always-on-top: on-top.checked;
+    VerticalBox {
+        Text {
+            text: "A second top-level window with its own component instance.";
+            wrap: word-wrap;
+        }
+
+        on-top := CheckBox {
+            text: "always-on-top";
+        }
+
+        Button {
+            text: "Close";
+            clicked => {
+                root.close-me();
+            }
+        }
+    }
+}
+
+export component FramelessWindow inherits Window {
+    callback close-me();
+
+    title: "Frameless";
+    // No native title bar or border: the window draws its own.
+    no-frame: true;
+    background: transparent;
+    preferred-width: 360px;
+    preferred-height: 200px;
+    Rectangle {
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: Palette.border;
+        background: Palette.background;
+        clip: true;
+        VerticalLayout {
+            Rectangle {
+                height: 36px;
+                background: #3b82f6;
+                // Tells assistive technology that this is the title bar.
+                accessible-role: window-title-bar;
+                accessible-label: "Frameless window";
+                // Dragging inside this area moves the window, like a native title bar.
+                WindowMoveArea {
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 6px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: "Custom title bar - drag me";
+                            color: white;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+
+                        Rectangle {
+                            width: 28px;
+                            Text {
+                                text: "x";
+                                color: white;
+                            }
+
+                            // A plain click does not start a move, so children stay clickable.
+                            TouchArea {
+                                clicked => {
+                                    root.close-me();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: "no-frame: true with a transparent background gives a window whose shape and title bar are drawn in Slint.";
+                wrap: word-wrap;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+export component ConfirmDialog inherits Dialog {
+    in property <string> message: "Apply the changes?";
+    callback details-clicked();
+
+    title: "Dialog";
+    // The main content.
+    Text {
+        text: root.message;
+        wrap: word-wrap;
+        min-width: 260px;
+    }
+
+    // StandardButtons are placed in the platform's order and generate
+    // `ok-clicked` / `cancel-clicked` callbacks on the Dialog.
+    StandardButton {
+        kind: ok;
+    }
+
+    StandardButton {
+        kind: cancel;
+    }
+
+    // Any other element becomes a button of the row through its role.
+    Button {
+        text: "Details...";
+        dialog-button-role: action;
+        clicked => {
+            root.details-clicked();
+        }
+    }
+}
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component MoreWindowsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Open tool window";
+            enabled: ExtraWindows.supported;
+            clicked => {
+                ExtraWindows.open-tool-window();
+            }
+        }
+
+        Button {
+            text: "Open frameless window";
+            enabled: ExtraWindows.supported;
+            clicked => {
+                ExtraWindows.open-frameless-window();
+            }
+        }
+
+        Button {
+            text: "Open dialog";
+            enabled: ExtraWindows.supported;
+            clicked => {
+                ExtraWindows.open-dialog();
+            }
+        }
+
+        Chip {
+            text: "dialog result: \{ExtraWindows.dialog-result}";
+        }
+    }
+}

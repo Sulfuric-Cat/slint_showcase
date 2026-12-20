@@ -1,0 +1,63 @@
+// KeyBinding.
+// Uses: @keys(Control + S), keys.to-string().
+
+import { Palette } from "std-widgets.slint";
+
+export component KeyBindingExample inherits VerticalLayout {
+    property <string> shortcut-log: "focus the box, then press a shortcut";
+
+    spacing: 8px;
+
+    Rectangle {
+        height: 60px;
+        border-radius: 6px;
+        border-width: shortcuts.has-focus ? 2px : 1px;
+        border-color: shortcuts.has-focus ? #3b82f6 : Palette.border;
+        shortcuts := FocusScope {
+            save := KeyBinding {
+                keys: @keys(Control + S);
+                activated => {
+                    root.shortcut-log = "Save (\{self.keys.to-string()})";
+                }
+            }
+
+            find := KeyBinding {
+                keys: @keys(Control + Shift + F);
+                activated => {
+                    root.shortcut-log = "Find in files (\{self.keys.to-string()})";
+                }
+            }
+
+            zoom := KeyBinding {
+                // Logical key: fires for whichever key produces "+" on the layout.
+                keys: @keys(Control + Plus);
+                activated => {
+                    root.shortcut-log = "Zoom in (\{self.keys.to-string()})";
+                }
+            }
+
+            help-key := KeyBinding {
+                keys: @keys(F1);
+                activated => {
+                    root.shortcut-log = "Help (\{self.keys.to-string()})";
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text {
+                horizontal-alignment: center;
+                text: root.shortcut-log;
+            }
+
+            Text {
+                horizontal-alignment: center;
+                color: Palette.foreground.with-alpha(0.65);
+                font-size: 11px;
+                text: "\{save.keys.to-string()} | \{find.keys.to-string()} | \{zoom.keys.to-string()} | \{help-key.keys.to-string()}";
+            }
+        }
+    }
+}

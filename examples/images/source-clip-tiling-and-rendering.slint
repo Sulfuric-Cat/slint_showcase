@@ -1,0 +1,89 @@
+// Source clip, tiling and rendering.
+// Uses: source-clip-*, horizontal-/vertical-tiling, image-rendering.
+// Needs, relative to this file: ../../data/images/landscape.png, ../../data/images/pixel-art.png, ../../data/images/tile.png.
+
+import { Palette } from "std-widgets.slint";
+
+component Framed inherits Rectangle {
+    in property <string> label;
+
+    width: 150px;
+    height: 110px;
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 4px;
+    clip: true;
+    @children
+    Rectangle {
+        y: parent.height - self.height;
+        height: 18px;
+        background: #000000a0;
+        Text {
+            text: root.label;
+            color: white;
+            font-size: 10px;
+        }
+    }
+}
+
+export component SourceClipTilingAndRenderingExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        Framed {
+            label: "source-clip (the sun)";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/landscape.png");
+                source-clip-x: 300;
+                source-clip-y: 150;
+                source-clip-width: 120;
+                source-clip-height: 100;
+            }
+        }
+
+        Framed {
+            label: "tiling: repeat";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/tile.png");
+                horizontal-tiling: repeat;
+                vertical-tiling: repeat;
+            }
+        }
+
+        Framed {
+            label: "tiling: round";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/tile.png");
+                horizontal-tiling: round;
+                vertical-tiling: round;
+            }
+        }
+
+        Framed {
+            label: "smooth";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/pixel-art.png");
+            }
+        }
+
+        Framed {
+            label: "pixelated";
+            Image {
+                width: 100%;
+                height: 100%;
+                source: @image-url("../../data/images/pixel-art.png");
+                image-rendering: pixelated;
+            }
+        }
+    }
+}

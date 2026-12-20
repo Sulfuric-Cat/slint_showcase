@@ -1,0 +1,114 @@
+// ScrollView and Flickable.
+// Uses: content-width / -height, content-x / -y, scroll-to(), ensure-visible().
+
+import { Button, HorizontalBox, ScrollView } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+component Block inherits Rectangle {
+    in property <string> label;
+
+    background: #3b82f6;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+
+    Text {
+        text: root.label;
+        color: white;
+        font-size: 11px;
+    }
+}
+
+export component ScrollViewAndFlickableExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        scroll := ScrollView {
+            height: 150px;
+            content-width: 900px;
+            content-height: 500px;
+            Rectangle {
+                width: 900px;
+                height: 500px;
+                background: @linear-gradient(135deg, #3b82f640, #8b5cf640, #ec489940);
+                for i in 12: Text {
+                    x: 20px + Math.mod(i, 4) * 220px;
+                    y: 20px + Math.floor(i / 4) * 160px;
+                    text: "cell \{i}";
+                }
+                target := Block {
+                    x: 760px;
+                    y: 420px;
+                    width: 110px;
+                    height: 50px;
+                    label: "far corner";
+                    background: #ef4444;
+                }
+            }
+        }
+
+        // A Flickable is the bare scrolling element without scroll bars.
+        flick := Flickable {
+            height: 150px;
+            width: 180px;
+            content-height: 400px;
+            VerticalLayout {
+                spacing: 4px;
+                for i in 12: Block {
+                    label: "flick \{i}";
+                    height: 28px;
+                    background: #3b82f6.with-alpha(0.4 + Math.mod(i, 3) * 0.2);
+                }
+            }
+        }
+    }
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "ensure-visible(smooth)";
+            clicked => {
+                // Scrolls every enclosing Flickable so that the element shows.
+                target.ensure-visible(ScrollBehavior.smooth);
+            }
+        }
+
+        Button {
+            text: "flick.scroll-to(0, 250)";
+            clicked => {
+                flick.scroll-to({ x: 0px, y: 250px }, ScrollBehavior.smooth);
+            }
+        }
+
+        Button {
+            text: "Back to start";
+            clicked => {
+                scroll.content-x = 0px;
+                scroll.content-y = 0px;
+                flick.scroll-to({ x: 0px, y: 0px }, ScrollBehavior.instant);
+            }
+        }
+
+        Chip {
+            text: "content-x \{Math.round(-scroll.content-x / 1px)}, content-y \{Math.round(-scroll.content-y / 1px)}";
+        }
+    }
+}

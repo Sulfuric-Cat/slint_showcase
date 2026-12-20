@@ -1,0 +1,80 @@
+// States and transitions.
+// Uses: states [ name when cond: { ... in / out / in-out { animate * { ... } } } ].
+
+import { CheckBox, HorizontalBox, Palette } from "std-widgets.slint";
+
+export component StatesAndTransitionsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        disabled := CheckBox {
+            text: "disabled";
+        }
+
+        Text {
+            text: "Hover and press the card. Each state lists the properties it changes.";
+            vertical-alignment: center;
+            color: Palette.foreground.with-alpha(0.65);
+        }
+    }
+
+    HorizontalLayout {
+        alignment: start;
+        padding: 8px;
+        card := Rectangle {
+            width: 220px;
+            height: 70px;
+            border-radius: 8px;
+            border-width: 2px;
+            border-color: transparent;
+            background: #3b82f6.with-alpha(0.25);
+            transform-scale: 1;
+            label := Text {
+                text: "idle";
+                font-size: 14px;
+            }
+
+            area := TouchArea {
+                enabled: !disabled.checked;
+            }
+
+            // The first state whose condition holds is the active one.
+            states [
+                disabled when disabled.checked: {
+                    card.background: #80808040;
+                    card.opacity: 0.6;
+                    label.text: "disabled";
+                }
+                pressed when area.pressed: {
+                    card.background: #3b82f6;
+                    card.border-color: white;
+                    card.transform-scale: 0.94;
+                    label.text: "pressed";
+                    label.color: white;
+                    // Entering this state is quick...
+                    in {
+                        animate * { duration: 80ms; }
+                    }
+                    // ...leaving it springs back.
+                    out {
+                        animate transform-scale {
+                            duration: 500ms;
+                            easing: spring(0.6);
+                        }
+                        animate background, border-color { duration: 300ms; }
+                    }
+                }
+                hovered when area.has-hover: {
+                    card.background: #3b82f6.with-alpha(0.55);
+                    card.border-color: #3b82f6;
+                    label.text: "hovered";
+                    in-out {
+                        animate * { duration: 200ms; }
+                    }
+                }
+            ]
+        }
+    }
+}

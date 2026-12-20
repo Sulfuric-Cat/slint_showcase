@@ -1,0 +1,43 @@
+// Text entry.
+// Uses: LineEdit (placeholder, input-type, read-only), TextEdit.
+
+import { HorizontalBox, LineEdit, TextEdit, VerticalBox } from "std-widgets.slint";
+
+export component TextEntryExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        VerticalBox {
+            padding: 0px;
+            name := LineEdit {
+                placeholder-text: "placeholder-text";
+                accepted(text) => {
+                    notes.text = notes.text + "\naccepted: " + text;
+                }
+            }
+
+            LineEdit {
+                text: "secret";
+                input-type: password;
+            }
+
+            LineEdit {
+                text: "42";
+                input-type: number;
+                horizontal-alignment: right;
+            }
+
+            LineEdit {
+                text: "read-only";
+                read-only: true;
+            }
+        }
+
+        notes := TextEdit {
+            min-height: 130px;
+            text: "TextEdit is a multi-line editor.\nPress Enter in the first field to append a line.";
+            wrap: word-wrap;
+        }
+    }
+}

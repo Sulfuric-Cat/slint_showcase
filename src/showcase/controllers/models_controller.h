@@ -8,8 +8,9 @@
 
 namespace showcase {
 
-/// Backs the Models page: a to-do list seen through filter, sort, map and
-/// reverse models, a custom lazy model, and a table sorted in C++.
+/// Implements the TodoStore global of examples/models/todo-list.slint (a to-do list
+/// seen through filter, sort, map and reverse models) and the TableStore global of
+/// examples/models/table-and-custom-model.slint (a table sorted in C++ and a custom lazy model).
 class ModelsController
 {
 public:

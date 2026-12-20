@@ -1,0 +1,75 @@
+// Arrays and repetition: `for` creates one element per model row, `if`
+// creates an element while its condition holds. Arrays can grow and shrink.
+
+import { Button } from "std-widgets.slint";
+
+export component ArraysAndRepetitionExample inherits VerticalLayout {
+    in-out property <[int]> numbers: [3, 1, 4, 1, 5];
+
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+
+        // `for value[index] in model`
+        for n[i] in root.numbers: Rectangle {
+            width: 56px;
+            height: 24px;
+            border-radius: 12px;
+            background: Math.mod(n, 2) == 0 ? #22c55e40 : #f59e0b40;
+
+            Text {
+                text: "[\{i}] \{n}";
+            }
+        }
+
+        if root.numbers.length == 0: Text {
+            text: "the array is empty";
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+
+        Button {
+            text: "push(length)";
+            clicked => {
+                root.numbers.push(root.numbers.length);
+            }
+        }
+
+        Button {
+            text: "insert(0, 9)";
+            clicked => {
+                root.numbers.insert(0, 9);
+            }
+        }
+
+        Button {
+            text: "remove(0)";
+            enabled: root.numbers.length > 0;
+            clicked => {
+                root.numbers.remove(0);
+            }
+        }
+
+        Button {
+            text: "[0] += 1";
+            enabled: root.numbers.length > 0;
+            clicked => {
+                root.numbers[0] += 1;
+            }
+        }
+
+        // An integer is a model too: `for i in 3` repeats three times.
+        for i in 3: Rectangle {
+            width: 10px;
+            height: 10px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 5px;
+            background: #8b5cf6.with-alpha(0.4 + i * 0.3);
+        }
+    }
+}

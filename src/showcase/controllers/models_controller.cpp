@@ -143,12 +143,12 @@ ModelsController::ModelsController(const slint::ComponentHandle<ui::AppWindow> &
 
     // --- To-do list ---------------------------------------------------------------
     state_->todos = std::make_shared<TodoModel>(std::vector<ui::TodoItem> {
-            { "Read the Slint documentation", true, 2 },
-            { "Sketch the user interface", true, 1 },
-            { "Write the business logic in C++", false, 1 },
-            { "Connect models to views", false, 2 },
-            { "Translate the application", false, 3 },
-            { "Ship it", false, 3 },
+        { "Read the Slint documentation", true, 2 },
+        { "Sketch the user interface", true, 1 },
+        { "Write the business logic in C++", false, 1 },
+        { "Connect models to views", false, 2 },
+        { "Translate the application", false, 3 },
+        { "Ship it", false, 3 },
     });
     state_->todos->edited = [weak] {
         if (const auto state = weak.lock())
@@ -156,27 +156,27 @@ ModelsController::ModelsController(const slint::ComponentHandle<ui::AppWindow> &
     };
 
     state_->filtered =
-            std::make_shared<slint::FilterModel<ui::TodoItem>>(state_->todos, [weak](const ui::TodoItem &item) {
-                const auto state = weak.lock();
-                if (!state)
-                    return true;
-                if (state->hide_done && item.done)
-                    return false;
-                return core::contains_ignore_case(std::string_view(item.title), state->filter_text);
-            });
+        std::make_shared<slint::FilterModel<ui::TodoItem>>(state_->todos, [weak](const ui::TodoItem &item) {
+            const auto state = weak.lock();
+            if (!state)
+                return true;
+            if (state->hide_done && item.done)
+                return false;
+            return core::contains_ignore_case(std::string_view(item.title), state->filter_text);
+        });
 
     state_->sorted = std::make_shared<slint::SortModel<ui::TodoItem>>(
-            state_->filtered, [](const ui::TodoItem &a, const ui::TodoItem &b) {
-                if (a.priority != b.priority)
-                    return a.priority < b.priority;
-                return core::natural_less(std::string_view(a.title), std::string_view(b.title));
-            });
+        state_->filtered, [](const ui::TodoItem &a, const ui::TodoItem &b) {
+            if (a.priority != b.priority)
+                return a.priority < b.priority;
+            return core::natural_less(std::string_view(a.title), std::string_view(b.title));
+        });
 
     const auto &todo_store = app->global<ui::TodoStore>();
     todo_store.set_shouted(std::make_shared<slint::MapModel<ui::TodoItem, slint::SharedString>>(
-            state_->todos, [](const ui::TodoItem &item) {
-                return slint::SharedString(core::to_upper_ascii(std::string_view(item.title)));
-            }));
+        state_->todos, [](const ui::TodoItem &item) {
+            return slint::SharedString(core::to_upper_ascii(std::string_view(item.title)));
+        }));
     todo_store.set_newest_first(std::make_shared<slint::ReverseModel<ui::TodoItem>>(state_->todos));
 
     todo_store.on_add([weak](const slint::SharedString &title, int priority) {
@@ -213,23 +213,24 @@ ModelsController::ModelsController(const slint::ComponentHandle<ui::AppWindow> &
 
     // --- Table --------------------------------------------------------------------
     auto rows = std::make_shared<slint::VectorModel<TableRow>>(std::vector<TableRow> {
-            make_row({ "Mercury", "4879", "4222.6", "88" }),
-            make_row({ "Venus", "12104", "2802", "224.7" }),
-            make_row({ "Earth", "12756", "24", "365.2" }),
-            make_row({ "Mars", "6792", "24.7", "687" }),
-            make_row({ "Jupiter", "142984", "9.9", "4331" }),
-            make_row({ "Saturn", "120536", "10.7", "10747" }),
-            make_row({ "Uranus", "51118", "17.2", "30589" }),
-            make_row({ "Neptune", "49528", "16.1", "59800" }),
+        make_row({ "Mercury", "4879", "4222.6", "88" }),
+        make_row({ "Venus", "12104", "2802", "224.7" }),
+        make_row({ "Earth", "12756", "24", "365.2" }),
+        make_row({ "Mars", "6792", "24.7", "687" }),
+        make_row({ "Jupiter", "142984", "9.9", "4331" }),
+        make_row({ "Saturn", "120536", "10.7", "10747" }),
+        make_row({ "Uranus", "51118", "17.2", "30589" }),
+        make_row({ "Neptune", "49528", "16.1", "59800" }),
     });
-    state_->sorted_rows = std::make_shared<slint::SortModel<TableRow>>(rows, [weak](const TableRow &a, const TableRow &b) {
-        const auto state = weak.lock();
-        if (!state || state->sort_column < 0)
-            return false;
-        const std::string left = cell_text(a, state->sort_column);
-        const std::string right = cell_text(b, state->sort_column);
-        return state->sort_ascending ? core::natural_less(left, right) : core::natural_less(right, left);
-    });
+    state_->sorted_rows =
+        std::make_shared<slint::SortModel<TableRow>>(rows, [weak](const TableRow &a, const TableRow &b) {
+            const auto state = weak.lock();
+            if (!state || state->sort_column < 0)
+                return false;
+            const std::string left = cell_text(a, state->sort_column);
+            const std::string right = cell_text(b, state->sort_column);
+            return state->sort_ascending ? core::natural_less(left, right) : core::natural_less(right, left);
+        });
 
     const auto &table_store = app->global<ui::TableStore>();
     table_store.set_rows(state_->sorted_rows);

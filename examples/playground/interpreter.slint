@@ -1,0 +1,156 @@
+// Compiling .slint source while the application runs, with the interpreter.
+//
+// C++ compiles the text with slint::interpreter::ComponentCompiler, opens the
+// result in its own window, lists its properties and callbacks, and talks to
+// it through the dynamically typed slint::interpreter::Value.
+// Needs a Slint built with SLINT_FEATURE_INTERPRETER.
+// C++ side: src/showcase/controllers/playground_controller.cpp.
+
+import { Button, GroupBox, HorizontalBox, LineEdit, ListView, Palette, TextEdit } from "std-widgets.slint";
+
+component Readout inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+
+    spacing: 8px;
+
+    Text {
+        text: root.name;
+        color: Palette.foreground.with-alpha(0.65);
+        min-width: 150px;
+        horizontal-stretch: 0;
+    }
+
+    Text {
+        text: root.value;
+        horizontal-stretch: 1;
+        wrap: word-wrap;
+    }
+}
+
+export global Playground {
+    // False when Slint was built without SLINT_FEATURE_INTERPRETER.
+    in property <bool> available: true;
+    in property <bool> compiled;
+    in property <string> status: "Press 'Compile and show'.";
+    in property <[string]> diagnostics;
+    in property <[string]> members;
+    in property <string> last-callback: "-";
+    callback compile(source: string);
+    callback close-preview();
+    // Calls ComponentInstance::set_property("greeting", ...) on the running instance.
+    callback set-greeting(text: string);
+}
+
+export component PlaygroundExample inherits VerticalLayout {
+    in-out property <string> source: "import { Button, VerticalBox } from \"std-widgets.slint\";\n\nexport component Preview inherits Window {\n    in property <string> greeting: \"Hello from the interpreter\";\n    in-out property <int> counter;\n    callback pressed(count: int);\n\n    title: \"Interpreted window\";\n    preferred-width: 320px;\n    preferred-height: 180px;\n\n    VerticalBox {\n        Text {\n            text: root.greeting;\n            font-size: 18px;\n            horizontal-alignment: center;\n        }\n\n        Button {\n            text: \"Pressed \\{root.counter} times\";\n            clicked => {\n                root.counter += 1;\n                root.pressed(root.counter);\n            }\n        }\n    }\n}\n";
+
+    HorizontalLayout {
+        vertical-stretch: 1;
+        spacing: 12px;
+        GroupBox {
+            title: "Source";
+            horizontal-stretch: 3;
+            vertical-stretch: 1;
+            VerticalLayout {
+                spacing: 8px;
+
+                TextEdit {
+                    vertical-stretch: 1;
+                    font-family: "JetBrains Mono";
+                    font-size: 12px;
+                    wrap: no-wrap;
+                    text <=> root.source;
+                    enabled: Playground.available;
+                }
+
+                HorizontalBox {
+                    padding: 0px;
+                    Button {
+                        text: "Compile and show";
+                        primary: true;
+                        enabled: Playground.available;
+                        clicked => {
+                            Playground.compile(root.source);
+                        }
+                    }
+
+                    Button {
+                        text: "Close preview";
+                        enabled: Playground.compiled;
+                        clicked => {
+                            Playground.close-preview();
+                        }
+                    }
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: Playground.status;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 2;
+            spacing: 12px;
+            GroupBox {
+                title: "Diagnostics";
+                VerticalLayout {
+                    spacing: 8px;
+
+                    ListView {
+                        height: 110px;
+                        for line in Playground.diagnostics: Text {
+                            height: 20px;
+                            text: line;
+                            font-size: 11px;
+                            color: line.starts-with("error") ? #ef4444 : line.starts-with("warning") ? #f59e0b : Palette.foreground.with-alpha(0.65);
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+
+            GroupBox {
+                title: "Reflection";
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 8px;
+
+                    ListView {
+                        min-height: 60px;
+                        for line in Playground.members: Text {
+                            height: 20px;
+                            text: line;
+                            font-family: "JetBrains Mono";
+                            font-size: 11px;
+                        }
+                    }
+                }
+            }
+
+            GroupBox {
+                title: "Talking to the instance";
+                VerticalLayout {
+                    spacing: 8px;
+
+                    LineEdit {
+                        placeholder-text: "new greeting, applied with set_property()";
+                        enabled: Playground.compiled;
+                        edited(text) => {
+                            Playground.set-greeting(text);
+                        }
+                    }
+
+                    Readout {
+                        name: "last callback";
+                        value: Playground.last-callback;
+                    }
+                }
+            }
+        }
+    }
+}

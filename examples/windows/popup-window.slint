@@ -1,0 +1,99 @@
+// PopupWindow.
+// Uses: PopupWindow { close-policy }, show(), close(), is-open.
+
+import { Button, HorizontalBox, LineEdit, Palette, VerticalBox } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component PopupWindowExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        anchor := Button {
+            text: "Show popup";
+            clicked => {
+                popup.show();
+            }
+        }
+
+        Button {
+            text: "Show sticky popup";
+            clicked => {
+                sticky.show();
+            }
+        }
+
+        Chip {
+            text: popup.is-open || sticky.is-open ? "a popup is open" : "no popup open";
+        }
+    }
+
+    // Closes when the user clicks anywhere outside of it.
+    popup := PopupWindow {
+        x: anchor.x;
+        y: anchor.y + anchor.height + 44px;
+        width: 240px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: Palette.background;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Palette.border;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000060;
+            VerticalBox {
+                Text {
+                    text: "close-policy: close-on-click-outside";
+                    wrap: word-wrap;
+                }
+
+                LineEdit {
+                    placeholder-text: "popups can hold any element";
+                }
+            }
+        }
+    }
+
+    // Stays open until close() is called.
+    sticky := PopupWindow {
+        x: anchor.x + 120px;
+        y: anchor.y + anchor.height + 44px;
+        width: 240px;
+        close-policy: no-auto-close;
+        Rectangle {
+            background: Palette.background;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: #f59e0b;
+            VerticalBox {
+                Text {
+                    text: "close-policy: no-auto-close";
+                }
+
+                Button {
+                    text: "close()";
+                    clicked => {
+                        sticky.close();
+                    }
+                }
+            }
+        }
+    }
+}

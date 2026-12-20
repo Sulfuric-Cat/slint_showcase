@@ -1,0 +1,59 @@
+// ListView.
+// Uses: ListView with for - only the visible rows are instantiated; ensure-row-visible().
+
+import { Button, HorizontalBox, ListView, Palette, SpinBox } from "std-widgets.slint";
+
+export component ListViewExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        alignment: start;
+        row-number := SpinBox {
+            minimum: 0;
+            maximum: 99999;
+            step-size: 1000;
+            value: 50000;
+        }
+
+        Button {
+            text: "ensure-row-visible()";
+            clicked => {
+                big-list.ensure-row-visible(row-number.value, ScrollBehavior.smooth);
+            }
+        }
+
+        Text {
+            text: "100 000 rows";
+            vertical-alignment: center;
+            color: Palette.foreground.with-alpha(0.65);
+        }
+    }
+
+    big-list := ListView {
+        height: 150px;
+        for i in 100000: Rectangle {
+            height: 26px;
+            background: Math.mod(i, 2) == 0 ? transparent : Palette.alternate-background;
+            HorizontalLayout {
+                padding-left: 8px;
+                spacing: 8px;
+                Text {
+                    text: "Row \{i}";
+                    vertical-alignment: center;
+                    min-width: 90px;
+                }
+
+                Rectangle {
+                    y: 6px;
+                    height: 14px;
+                    width: Math.mod(i * 37, 300) * 1px + 10px;
+                    border-radius: 3px;
+                    background: hsv(Math.mod(i * 11, 360), 0.6, 0.85);
+                }
+
+                Rectangle { }
+            }
+        }
+    }
+}

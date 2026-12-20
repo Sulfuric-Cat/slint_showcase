@@ -1,0 +1,79 @@
+// Date and time pickers.
+// Uses: DatePickerPopup, TimePickerPopup.
+
+import { Button, Date, DatePickerPopup, HorizontalBox, Time, TimePickerPopup } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component DateAndTimePickersExample inherits VerticalLayout {
+    property <Date> picked-date: { year: 2026, month: 12, day: 13 };
+    property <Time> picked-time: { hour: 9, minute: 30, second: 0 };
+
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Pick a date...";
+            clicked => {
+                date-picker.show();
+            }
+        }
+
+        Button {
+            text: "Pick a time...";
+            clicked => {
+                time-picker.show();
+            }
+        }
+
+        Chip {
+            text: "\{root.picked-date.year}-\{root.picked-date.month}-\{root.picked-date.day}  \{root.picked-time.hour}:\{root.picked-time.minute < 10 ? "0" : ""}\{root.picked-time.minute}";
+        }
+    }
+
+    date-picker := DatePickerPopup {
+        x: 20px;
+        y: 20px;
+        close-policy: no-auto-close;
+        date: root.picked-date;
+        accepted(date) => {
+            root.picked-date = date;
+            date-picker.close();
+        }
+        canceled => {
+            date-picker.close();
+        }
+    }
+
+    time-picker := TimePickerPopup {
+        x: 20px;
+        y: 20px;
+        close-policy: no-auto-close;
+        time: root.picked-time;
+        use-24-hour-format: true;
+        accepted(time) => {
+            root.picked-time = time;
+            time-picker.close();
+        }
+        canceled => {
+            time-picker.close();
+        }
+    }
+}

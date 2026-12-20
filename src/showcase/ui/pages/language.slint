@@ -1,485 +1,100 @@
 // The Slint language itself: properties, bindings, expressions, types, structs,
 // enums, arrays, functions, callbacks, globals, change handlers, repetition.
+// Each card shows one file of examples/.
 
-import { Button, LineEdit, Slider, SpinBox, CheckBox, ComboBox } from "std-widgets.slint";
-import { Page, Demo, Chip, Row, Block, Theme } from "../common/kit.slint";
-
-// --- enums and structs ------------------------------------------------------
-
-export enum Mood { happy, neutral, grumpy }
-
-export struct Player {
-    // Struct fields can declare default values (since 1.18).
-    name: string = "anonymous",
-    score: int,
-    mood: Mood = Mood.neutral,
-    tags: [string],
-}
-
-// --- globals ----------------------------------------------------------------
-
-// A global is a singleton visible to every component (and to C++ when exported).
-export global Counter {
-    in-out property <int> value: 3;
-    out property <bool> is-even: Math.mod(self.value, 2) == 0;
-
-    public function add(by: int) {
-        self.value += by;
-    }
-
-    // `pure` promises no side effects, so bindings may call it.
-    public pure function squared() -> int {
-        self.value * self.value
-    }
-}
-
-// --- a small reusable component --------------------------------------------
-
-component Stepper {
-    // in: set by the user of the component.  out: set by the component.
-    // in-out: both.  private (the default): internal state.
-    in property <string> label: "Value";
-    in property <int> step: 1;
-    in-out property <int> value;
-    out property <bool> at-zero: self.value == 0;
-    private property <int> clicks;
-
-    // Callbacks are how a component talks to its user. They can take arguments
-    // and return a value.
-    callback changed-by(delta: int);
-    pure callback format(value: int) -> string;
-    format(v) => {
-        return "\{v}";
-    }
-
-    // Deprecating part of a component's API (since 1.19). Uses inside this
-    // component are fine; users of `amount` get a compiler warning.
-    @deprecated("Use 'value' instead") in-out property <int> amount <=> value;
-
-    function bump(delta: int) {
-        self.value += delta;
-        self.clicks += 1;
-        self.changed-by(delta);
-    }
-
-    HorizontalLayout {
-        spacing: 8px;
-        Text {
-            text: root.label;
-            vertical-alignment: center;
-            min-width: 60px;
-        }
-
-        Button {
-            text: "−";
-            clicked => {
-                root.bump(-root.step);
-            }
-        }
-
-        Chip {
-            text: root.format(root.value);
-        }
-
-        Button {
-            text: "+";
-            clicked => {
-                root.bump(root.step);
-            }
-        }
-
-        Text {
-            text: "\{root.clicks} clicks";
-            color: Theme.muted;
-            vertical-alignment: center;
-        }
-    }
-}
-
-// Component inheritance plus a `@children` placeholder.
-component Framed inherits Rectangle {
-    in property <string> caption;
-
-    border-width: 2px;
-    border-color: Theme.accent-2;
-    border-radius: 6px;
-    VerticalLayout {
-        padding: 8px;
-        spacing: 4px;
-        Text {
-            text: root.caption;
-            font-size: 11px;
-            color: Theme.accent-2;
-        }
-
-        @children
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { PropertiesAndBindingsExample } from "@examples/language/properties-and-bindings.slint";
+import { TwoWayBindingsExample } from "@examples/language/two-way-bindings.slint";
+import { ExpressionsAndUnitsExample } from "@examples/language/expressions-and-units.slint";
+import { StringsExample } from "@examples/language/strings.slint";
+import { ColorsExample } from "@examples/language/colors.slint";
+import { StructsAndEnumsExample } from "@examples/language/structs-and-enums.slint";
+import { ArraysAndRepetitionExample } from "@examples/language/arrays-and-repetition.slint";
+import { FunctionsCallbacksAndGlobalsExample } from "@examples/language/globals.slint";
+import { ChangeHandlersExample } from "@examples/language/change-handlers.slint";
+import { ComponentsAndChildrenExample } from "@examples/language/components-and-children.slint";
 
 export component LanguagePage inherits Page {
     title: "Language";
     summary: "Properties, bindings, expressions, types, structs, enums, arrays, functions, callbacks, globals and change handlers.";
 
-    // State used by the demos below.
-    in-out property <Player> player: { name: "Ada", score: 7, tags: ["admin", "beta"] };
-    in-out property <[int]> numbers: [3, 1, 4, 1, 5];
-    property <int> change-count;
-    property <string> last-change: "nothing yet";
-    property <{x: int, y: int}> anonymous-struct: { x: 4, y: 2 };
-    property <string> sample: "Slint 1.19";
-    property <length> len: 2rem + 8px;
-    property <duration> dur: 1.5s;
-    property <angle> ang: 0.25turn;
-    property <percent> pct: 40%;
-    property <color> base: hsv(hue-slider.value, 0.75, 0.9);
-
-    pure function yes-no(value: bool) -> string {
-        value ? "yes" : "no"
-    }
-
     Demo {
         title: "Properties and bindings";
         feature: "in / out / in-out / private, reactive bindings";
-        size-slider := Slider {
-            minimum: 20;
-            maximum: 160;
-            value: 80;
-        }
+        source: "examples/language/properties-and-bindings.slint";
 
-        HorizontalLayout {
-            spacing: 12px;
-            alignment: start;
-            // The binding is re-evaluated whenever `size-slider.value` changes.
-            square := Rectangle {
-                width: size-slider.value * 1px;
-                height: 40px;
-                background: Theme.accent;
-                border-radius: 4px;
-            }
-
-            Text {
-                vertical-alignment: center;
-                // length / 1px converts a length to a plain number.
-                text: "width = \{Math.round(square.width / 1px)}px, area = \{Math.round(square.width * square.height / 1px / 1px)}";
-            }
-        }
+        PropertiesAndBindingsExample { }
     }
 
     Demo {
         title: "Two-way bindings";
         feature: "a <=> b";
-        HorizontalLayout {
-            spacing: 8px;
-            first := LineEdit {
-                text: "edit either field";
-            }
+        source: "examples/language/two-way-bindings.slint";
 
-            LineEdit {
-                // Both fields share one value.
-                text <=> first.text;
-            }
-        }
+        TwoWayBindingsExample { }
     }
 
     Demo {
         title: "Expressions and units";
         feature: "ternary, string templates, px / rem / % / ms / deg";
-        Row {
-            name: "arithmetic";
-            value: "7 / 2 = \{7 / 2},  Math.floor(7 / 2) = \{Math.floor(7 / 2)},  Math.mod(7, 2) = \{Math.mod(7, 2)}";
-        }
+        source: "examples/language/expressions-and-units.slint";
 
-        Row {
-            name: "ternary and logic";
-            value: Counter.is-even && Counter.value >= 0 ? "counter is even" : "counter is odd";
-        }
-
-        Row {
-            name: "typed units";
-            value: "2rem + 8px = \{root.len / 1px}px,  1.5s = \{root.dur / 1ms}ms,  0.25turn = \{root.ang / 1deg}deg,  40% = \{root.pct / 100%}";
-        }
-
-        Row {
-            name: "math";
-            value: "sqrt(2) = \{Math.sqrt(2)},  sin(30deg) = \{Math.sin(30deg)},  clamp(12, 0, 10) = \{Math.clamp(12, 0, 10)},  atan2(1, 1) = \{Math.atan2(1, 1) / 1deg}deg";
-        }
-
-        Row {
-            name: "conversions";
-            value: "\"3.5\".to-float() * 2 = \{"3.5".to-float() * 2},  \"abc\".is-float() = \{root.yes-no("abc".is-float())},  int to string: \{42}";
-        }
+        ExpressionsAndUnitsExample { }
     }
 
     Demo {
         title: "Strings";
         feature: "is-empty, character-count, to-uppercase, starts-with, replace-all";
-        LineEdit {
-            text <=> root.sample;
-        }
+        source: "examples/language/strings.slint";
 
-        Row {
-            name: "upper / lower";
-            value: "\{root.sample.to-uppercase()} / \{root.sample.to-lowercase()}";
-        }
-
-        Row {
-            name: "character-count";
-            value: "\{root.sample.character-count} (is-empty: \{root.yes-no(root.sample.is-empty)})";
-        }
-
-        Row {
-            name: "starts-with / ends-with";
-            value: "starts with \"Slint\": \{root.yes-no(root.sample.starts-with("Slint"))},  ends with \"19\": \{root.yes-no(root.sample.ends-with("19"))}";
-        }
-
-        Row {
-            name: "replace-all";
-            value: root.sample.replace-all("i", "!");
-        }
+        StringsExample { }
     }
 
     Demo {
         title: "Colors and brushes";
         feature: "brighter, darker, mix, with-alpha, hsv(), oklch(), to-hsv()";
-        hue-slider := Slider {
-            minimum: 0;
-            maximum: 360;
-            value: 210;
-        }
+        source: "examples/language/colors.slint";
 
-        HorizontalLayout {
-            spacing: 6px;
-            Block {
-                label: "base";
-                background: root.base;
-            }
-
-            Block {
-                label: "brighter";
-                background: root.base.brighter(0.5);
-            }
-
-            Block {
-                label: "darker";
-                background: root.base.darker(0.5);
-            }
-
-            Block {
-                label: "mix";
-                background: root.base.mix(Colors.orange, 0.5);
-            }
-
-            Block {
-                label: "alpha";
-                background: root.base.with-alpha(0.35);
-            }
-
-            Block {
-                label: "transparentize";
-                background: root.base.transparentize(0.6);
-            }
-
-            Block {
-                label: "oklch";
-                background: oklch(0.7, 0.15, hue-slider.value);
-            }
-
-            Block {
-                label: "rgb()";
-                background: rgb(34, 197, 94);
-            }
-        }
-
-        Row {
-            name: "components";
-            value: "red \{root.base.red}, green \{root.base.green}, blue \{root.base.blue}, hue \{Math.round(root.base.to-hsv().hue)}°";
-        }
+        ColorsExample { }
     }
 
     Demo {
         title: "Structs and enums";
         feature: "struct with default values, enum, anonymous struct";
-        HorizontalLayout {
-            spacing: 8px;
-            LineEdit {
-                text <=> root.player.name;
-            }
+        source: "examples/language/structs-and-enums.slint";
 
-            SpinBox {
-                value <=> root.player.score;
-            }
-
-            ComboBox {
-                model: ["happy", "neutral", "grumpy"];
-                current-index: 1;
-                selected(value) => {
-                    // Enum values are inferred from the expected type.
-                    root.player.mood = value == "happy" ? happy : value == "grumpy" ? grumpy : neutral;
-                }
-            }
-        }
-
-        Row {
-            name: "player";
-            value: "\{root.player.name} scored \{root.player.score} and is \{root.player.mood == Mood.happy ? "happy 🙂" : root.player.mood == Mood.grumpy ? "grumpy 🙁" : "neutral 😐"}; \{root.player.tags.length} tags";
-        }
-
-        Row {
-            name: "anonymous struct";
-            value: "{ x: \{root.anonymous-struct.x}, y: \{root.anonymous-struct.y} }";
-        }
+        StructsAndEnumsExample { }
     }
 
     Demo {
         title: "Arrays and repetition";
-        feature: "[int], length, push / insert / remove, for … in, if";
-        HorizontalLayout {
-            spacing: 6px;
-            alignment: start;
-            // `for value[index] in model` instantiates one element per row.
-            for n[i] in root.numbers: Chip {
-                text: "[\{i}] \{n}";
-                tint: Math.mod(n, 2) == 0 ? Theme.good : Theme.warm;
-            }
-            // `if` creates the element only while the condition holds.
-            if root.numbers.length == 0: Text {
-                text: "the array is empty";
-                color: Theme.muted;
-            }
-        }
+        feature: "[int], length, push / insert / remove, for ... in, if";
+        source: "examples/language/arrays-and-repetition.slint";
 
-        HorizontalLayout {
-            spacing: 8px;
-            alignment: start;
-            Button {
-                text: "push(length)";
-                clicked => {
-                    root.numbers.push(root.numbers.length);
-                }
-            }
-
-            Button {
-                text: "insert(0, 9)";
-                clicked => {
-                    root.numbers.insert(0, 9);
-                }
-            }
-
-            Button {
-                text: "remove(0)";
-                enabled: root.numbers.length > 0;
-                clicked => {
-                    root.numbers.remove(0);
-                }
-            }
-
-            Button {
-                text: "[0] += 1";
-                enabled: root.numbers.length > 0;
-                clicked => {
-                    root.numbers[0] += 1;
-                }
-            }
-
-            // An integer is a model too: `for i in 3` repeats three times.
-            for i in 3: Rectangle {
-                width: 10px;
-                height: 10px;
-                y: (parent.height - self.height) / 2;
-                border-radius: 5px;
-                background: Theme.accent-2.with-alpha(0.4 + i * 0.3);
-            }
-        }
+        ArraysAndRepetitionExample { }
     }
 
     Demo {
         title: "Functions, callbacks and globals";
         feature: "function, pure callback, callback with return value, global";
-        Stepper {
-            label: "Counter";
-            // The global's property is shared by every user.
-            value <=> Counter.value;
-            // Callback handler with a return value.
-            format(v) => {
-                return v < 0 ? "(\{-v})" : "#\{v}";
-            }
-            changed-by(delta) => {
-                root.last-change = "callback changed-by(\{delta})";
-            }
-        }
+        source: "examples/language/globals.slint";
 
-        HorizontalLayout {
-            spacing: 8px;
-            alignment: start;
-            Button {
-                text: "Counter.add(10)";
-                clicked => {
-                    Counter.add(10);
-                }
-            }
-
-            Chip {
-                text: "Counter.squared() = \{Counter.squared()}";
-            }
-
-            Chip {
-                text: Counter.is-even ? "even" : "odd";
-                tint: Counter.is-even ? Theme.good : Theme.warm;
-            }
-        }
-
-        Row {
-            name: "last callback";
-            value: root.last-change;
-        }
+        FunctionsCallbacksAndGlobalsExample { }
     }
 
     Demo {
         title: "Change handlers and init";
-        feature: "changed <property> => { … }, init => { … }";
-        // Runs after the property changed, once per event-loop iteration.
-        changed-handler-target := Rectangle {
-            height: 0px;
-            property <int> observed: Counter.value;
-            changed observed => {
-                root.change-count += 1;
-                debug("Counter.value changed to", self.observed);
-            }
-            init => {
-                // `init` runs once when the element is created.
-                debug("LanguagePage created");
-            }
-        }
+        feature: "changed <property> => { ... }, init => { ... }";
+        source: "examples/language/change-handlers.slint";
 
-        Row {
-            name: "changed observed";
-            value: "ran \{root.change-count} times (change the counter above); debug() prints to stderr";
-        }
+        ChangeHandlersExample { }
     }
 
     Demo {
         title: "Components, inheritance and @children";
         feature: "component X inherits Y, @children, root / self / parent";
-        HorizontalLayout {
-            spacing: 8px;
-            Framed {
-                caption: "Framed inherits Rectangle";
-                Text {
-                    // `parent` is the enclosing element, `root` the component, `self` this element.
-                    text: "parent.border-width = \{parent.border-width / 1px}px, self.font-size = \{self.font-size / 1px}px, root.title = \{root.title}";
-                    wrap: word-wrap;
-                }
-            }
+        source: "examples/language/components-and-children.slint";
 
-            Framed {
-                caption: "Nested";
-                Framed {
-                    caption: "components compose";
-                    Text {
-                        text: "@children places these elements";
-                    }
-                }
-            }
-        }
+        ComponentsAndChildrenExample { }
     }
 }

@@ -1,0 +1,76 @@
+// Toggles and choices.
+// Uses: CheckBox, Switch, RadioGroup / RadioButton, ComboBox.
+
+import { CheckBox, ComboBox, HorizontalBox, RadioGroup, Switch, VerticalBox } from "std-widgets.slint";
+
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: #3b82f6;
+
+    background: root.tint.with-alpha(0.18);
+    border-radius: self.height / 2;
+    min-width: label.preferred-width + 16px;
+    min-height: label.preferred-height + 6px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    label := Text {
+        text: root.text;
+        font-size: 12px;
+    }
+}
+
+export component TogglesAndChoicesExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        VerticalBox {
+            padding: 0px;
+            alignment: start;
+            check := CheckBox {
+                text: "CheckBox";
+                checked: true;
+            }
+
+            switch := Switch {
+                text: "Switch";
+            }
+
+            CheckBox {
+                text: "Disabled";
+                enabled: false;
+            }
+        }
+
+        radio := RadioGroup {
+            title: "RadioGroup";
+            RadioButton {
+                text: "Desktop";
+                checked: true;
+            }
+
+            RadioButton {
+                text: "Mobile";
+            }
+
+            RadioButton {
+                text: "Embedded";
+            }
+        }
+
+        VerticalBox {
+            padding: 0px;
+            alignment: start;
+            combo := ComboBox {
+                model: ["fluent", "material", "cupertino", "cosmic", "qt"];
+                current-index: 0;
+            }
+
+            Chip {
+                text: "check \{check.checked ? "on" : "off"} | switch \{switch.checked ? "on" : "off"} | \{radio.current-value} | \{combo.current-value}";
+            }
+        }
+    }
+}

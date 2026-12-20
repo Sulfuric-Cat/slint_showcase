@@ -1,388 +1,54 @@
 // Animations, easing curves, states with transitions, and timers.
+// Each card shows one file of examples/.
 
-import { Button, Switch, CheckBox, HorizontalBox } from "std-widgets.slint";
-import { Page, Demo, Chip, Theme } from "../common/kit.slint";
-
-// One lane of the easing gallery: a dot that travels when `on` flips.
-component EasingLane inherits Rectangle {
-    in property <string> name;
-    in property <easing> curve;
-    in property <bool> on;
-
-    height: 22px;
-    Text {
-        x: 0px;
-        width: 130px;
-        text: root.name;
-        font-size: 11px;
-        color: Theme.muted;
-        vertical-alignment: center;
-    }
-
-    Rectangle {
-        x: 134px;
-        y: parent.height / 2;
-        width: parent.width - 134px;
-        height: 1px;
-        background: Theme.hairline;
-    }
-
-    Rectangle {
-        x: root.on ? parent.width - self.width : 134px;
-        y: (parent.height - self.height) / 2;
-        width: 16px;
-        height: 16px;
-        border-radius: 8px;
-        background: Theme.accent;
-        animate x {
-            duration: 1200ms;
-            easing: root.curve;
-        }
-    }
-}
+import { Page, Demo } from "../common/kit.slint";
+import { PropertyAnimationsExample } from "@examples/animations/property-animations.slint";
+import { EasingCurvesExample } from "@examples/animations/easing-curves.slint";
+import { StatesAndTransitionsExample } from "@examples/animations/states-and-transitions.slint";
+import { AnglesExample } from "@examples/animations/angles.slint";
+import { AnimationTickAndTimerExample } from "@examples/animations/animation-tick-and-timer.slint";
 
 export component AnimationsPage inherits Page {
     title: "Animations and states";
     summary: "animate blocks, easing curves including spring, states and transitions, angle interpolation, animation-tick() and the Timer element.";
 
-    property <bool> moved;
-    property <bool> toggled;
-    property <angle> needle: 10deg;
-    property <int> timer-ticks;
-
     Demo {
         title: "Property animations";
         feature: "animate x, background { duration, delay, easing, iteration-count, direction }";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "Animate";
-                clicked => {
-                    root.toggled = !root.toggled;
-                }
-            }
+        source: "examples/animations/property-animations.slint";
 
-            Text {
-                text: "Setting a property that has an animate block interpolates to the new value.";
-                vertical-alignment: center;
-                color: Theme.muted;
-            }
-        }
-
-        Rectangle {
-            height: 70px;
-            Rectangle {
-                x: root.toggled ? parent.width - self.width : 0px;
-                y: 5px;
-                width: root.toggled ? 120px : 60px;
-                height: 60px;
-                border-radius: root.toggled ? 30px : 6px;
-                background: root.toggled ? Theme.bad : Theme.accent;
-                // One block can animate several properties...
-                animate x, width, border-radius {
-                    duration: 600ms;
-                    easing: ease-in-out;
-                }
-                // ...and each property can have its own timing.
-                animate background {
-                    duration: 600ms;
-                    delay: 300ms;
-                }
-            }
-        }
-
-        Rectangle {
-            height: 30px;
-            // iteration-count: -1 repeats forever; alternate plays it back and forth.
-            Rectangle {
-                property <bool> go;
-                x: self.go ? parent.width - self.width : 0px;
-                width: 30px;
-                border-radius: 15px;
-                background: Theme.accent-2;
-                animate x {
-                    duration: 1500ms;
-                    easing: ease-in-out-sine;
-                    iteration-count: -1;
-                    direction: alternate;
-                }
-                init => {
-                    self.go = true;
-                }
-            }
-        }
+        PropertyAnimationsExample { }
     }
 
     Demo {
         title: "Easing curves";
         feature: "linear, ease-*, cubic-bezier(), ease-out-bounce, ease-out-elastic, spring(bounce)";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: root.moved ? "◀ Back" : "Run ▶";
-                clicked => {
-                    root.moved = !root.moved;
-                }
-            }
-        }
+        source: "examples/animations/easing-curves.slint";
 
-        VerticalLayout {
-            spacing: 2px;
-            EasingLane {
-                name: "linear";
-                curve: linear;
-                on: root.moved;
-            }
-
-            EasingLane {
-                name: "ease-in-out";
-                curve: ease-in-out;
-                on: root.moved;
-            }
-
-            EasingLane {
-                name: "ease-out-expo";
-                curve: ease-out-expo;
-                on: root.moved;
-            }
-
-            EasingLane {
-                name: "ease-in-out-back";
-                curve: ease-in-out-back;
-                on: root.moved;
-            }
-
-            EasingLane {
-                name: "ease-out-bounce";
-                curve: ease-out-bounce;
-                on: root.moved;
-            }
-
-            EasingLane {
-                name: "ease-out-elastic";
-                curve: ease-out-elastic;
-                on: root.moved;
-            }
-
-            EasingLane {
-                name: "cubic-bezier(.2,1.6,.4,1)";
-                curve: cubic-bezier(0.2, 1.6, 0.4, 1);
-                on: root.moved;
-            }
-
-            // A physics-based curve that keeps its velocity when the target changes.
-            EasingLane {
-                name: "spring(0.5)";
-                curve: spring(0.5);
-                on: root.moved;
-            }
-        }
+        EasingCurvesExample { }
     }
 
     Demo {
         title: "States and transitions";
-        feature: "states [ name when cond: { … in / out / in-out { animate * { … } } } ]";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            disabled := CheckBox {
-                text: "disabled";
-            }
+        feature: "states [ name when cond: { ... in / out / in-out { animate * { ... } } } ]";
+        source: "examples/animations/states-and-transitions.slint";
 
-            Text {
-                text: "Hover and press the card. Each state lists the properties it changes.";
-                vertical-alignment: center;
-                color: Theme.muted;
-            }
-        }
-
-        HorizontalLayout {
-            alignment: start;
-            padding: 8px;
-            card := Rectangle {
-                width: 220px;
-                height: 70px;
-                border-radius: 8px;
-                border-width: 2px;
-                border-color: transparent;
-                background: Theme.accent.with-alpha(0.25);
-                transform-scale: 1;
-                label := Text {
-                    text: "idle";
-                    font-size: 14px;
-                }
-
-                area := TouchArea {
-                    enabled: !disabled.checked;
-                }
-
-                // The first state whose condition holds is the active one.
-                states [
-                    disabled when disabled.checked: {
-                        card.background: #80808040;
-                        card.opacity: 0.6;
-                        label.text: "disabled";
-                    }
-                    pressed when area.pressed: {
-                        card.background: Theme.accent;
-                        card.border-color: white;
-                        card.transform-scale: 0.94;
-                        label.text: "pressed";
-                        label.color: white;
-                        // Entering this state is quick...
-                        in {
-                            animate * { duration: 80ms; }
-                        }
-                        // ...leaving it springs back.
-                        out {
-                            animate transform-scale {
-                                duration: 500ms;
-                                easing: spring(0.6);
-                            }
-                            animate background, border-color { duration: 300ms; }
-                        }
-                    }
-                    hovered when area.has-hover: {
-                        card.background: Theme.accent.with-alpha(0.55);
-                        card.border-color: Theme.accent;
-                        label.text: "hovered";
-                        in-out {
-                            animate * { duration: 200ms; }
-                        }
-                    }
-                ]
-            }
-        }
+        StatesAndTransitionsExample { }
     }
 
     Demo {
         title: "Angles";
         feature: "animate with angle-interpolation: shorter / longer / increasing";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            Button {
-                text: "10° ↔ 350°";
-                clicked => {
-                    root.needle = root.needle == 10deg ? 350deg : 10deg;
-                }
-            }
+        source: "examples/animations/angles.slint";
 
-            Text {
-                text: "linear turns 340° the long way round; shorter crosses 0°.";
-                vertical-alignment: center;
-                color: Theme.muted;
-            }
-        }
-
-        HorizontalLayout {
-            spacing: 30px;
-            alignment: start;
-            padding: 8px;
-            for mode[i] in ["linear", "shorter", "increasing"]: VerticalLayout {
-                spacing: 4px;
-                Rectangle {
-                    width: 70px;
-                    height: 70px;
-                    border-radius: 35px;
-                    border-width: 2px;
-                    border-color: Theme.hairline;
-                    if i == 0: Rectangle {
-                        x: parent.width / 2 - 2px;
-                        y: 6px;
-                        width: 4px;
-                        height: 29px;
-                        background: Theme.bad;
-                        transform-origin: { x: 2px, y: 29px };
-                        transform-rotation: root.needle;
-                        animate transform-rotation {
-                            duration: 900ms;
-                            angle-interpolation: linear;
-                        }
-                    }
-                    if i == 1: Rectangle {
-                        x: parent.width / 2 - 2px;
-                        y: 6px;
-                        width: 4px;
-                        height: 29px;
-                        background: Theme.good;
-                        transform-origin: { x: 2px, y: 29px };
-                        transform-rotation: root.needle;
-                        animate transform-rotation {
-                            duration: 900ms;
-                            angle-interpolation: shorter;
-                        }
-                    }
-                    if i == 2: Rectangle {
-                        x: parent.width / 2 - 2px;
-                        y: 6px;
-                        width: 4px;
-                        height: 29px;
-                        background: Theme.accent;
-                        transform-origin: { x: 2px, y: 29px };
-                        transform-rotation: root.needle;
-                        animate transform-rotation {
-                            duration: 900ms;
-                            angle-interpolation: increasing;
-                        }
-                    }
-                }
-
-                Text {
-                    text: mode;
-                    font-size: 11px;
-                    horizontal-alignment: center;
-                }
-            }
-        }
+        AnglesExample { }
     }
 
     Demo {
         title: "animation-tick() and Timer";
         feature: "animation-tick() -> duration, Timer { interval, running, triggered }";
-        HorizontalBox {
-            alignment: start;
-            padding: 0px;
-            running := Switch {
-                text: "Timer running";
-                checked: true;
-            }
+        source: "examples/animations/animation-tick-and-timer.slint";
 
-            Button {
-                text: "restart()";
-                clicked => {
-                    timer.restart();
-                    root.timer-ticks = 0;
-                }
-            }
-
-            Chip {
-                text: "triggered \{root.timer-ticks}×";
-            }
-
-            // A Timer is declared like an element but is not part of the scene.
-            timer := Timer {
-                interval: 500ms;
-                running: running.checked;
-                triggered => {
-                    root.timer-ticks += 1;
-                }
-            }
-        }
-
-        Rectangle {
-            height: 46px;
-            // animation-tick() changes every frame, so bindings using it animate continuously.
-            for i in 24: Rectangle {
-                x: i * (parent.width / 24);
-                width: parent.width / 24 - 3px;
-                height: 8px + 30px * (0.5 + 0.5 * Math.sin(animation-tick() / 6ms * 1deg + i * 25deg));
-                y: parent.height - self.height;
-                border-radius: 2px;
-                background: hsv(200 + i * 5, 0.6, 0.9);
-            }
-        }
+        AnimationTickAndTimerExample { }
     }
 }

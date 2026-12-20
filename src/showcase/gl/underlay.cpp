@@ -81,7 +81,7 @@ public:
         const std::string_view description = version_string ? version_string : "unknown";
         if (description.starts_with("OpenGL ES")) {
             status = "The renderer uses an OpenGL ES context (" + std::string(description)
-                    + "). Start with --backend opengl for a desktop OpenGL context.";
+                + "). Start with --backend opengl for a desktop OpenGL context.";
             return false;
         }
         if (GLAD_VERSION_MAJOR(version) < 3 || (GLAD_VERSION_MAJOR(version) == 3 && GLAD_VERSION_MINOR(version) < 3)) {
@@ -140,7 +140,7 @@ public:
 
         glUseProgram(program_);
         glUniform4f(rect_location_, static_cast<float>(frame.x), static_cast<float>(frame.y),
-                    static_cast<float>(frame.width), static_cast<float>(frame.height));
+            static_cast<float>(frame.width), static_cast<float>(frame.height));
         glUniform1f(time_location_, frame.time);
         glUniform3f(tint_location_, frame.red, frame.green, frame.blue);
         glUniform1i(blobs_location_, frame.blobs);
@@ -218,81 +218,81 @@ void install_underlay(const slint::ComponentHandle<ui::AppWindow> &app)
     const slint::ComponentWeakHandle<ui::AppWindow> weak(app);
 
     const auto error = app->window().set_rendering_notifier(
-            [state, weak](slint::RenderingState rendering_state, slint::GraphicsAPI graphics_api) {
-                switch (rendering_state) {
-                case slint::RenderingState::RenderingSetup: {
-                    std::string status;
-                    if (graphics_api == slint::GraphicsAPI::OpenGL) {
-                        state->ready = state->scene.setup(status);
-                    } else if (graphics_api == slint::GraphicsAPI::OpenGLES) {
-                        status = "The renderer uses OpenGL ES. Start with --backend opengl for a desktop OpenGL context.";
-                    } else {
-                        status = "The active renderer does not expose OpenGL. Start with --backend opengl.";
+        [state, weak](slint::RenderingState rendering_state, slint::GraphicsAPI graphics_api) {
+            switch (rendering_state) {
+            case slint::RenderingState::RenderingSetup: {
+                std::string status;
+                if (graphics_api == slint::GraphicsAPI::OpenGL) {
+                    state->ready = state->scene.setup(status);
+                } else if (graphics_api == slint::GraphicsAPI::OpenGLES) {
+                    status = "The renderer uses OpenGL ES. Start with --backend opengl for a desktop OpenGL context.";
+                } else {
+                    status = "The active renderer does not expose OpenGL. Start with --backend opengl.";
+                }
+                report(weak, state->ready, std::move(status));
+                break;
+            }
+            case slint::RenderingState::BeforeRendering: {
+                const auto now = std::chrono::steady_clock::now();
+                const std::chrono::duration<double> elapsed = now - state->last_frame;
+                state->last_frame = now;
+
+                auto window_handle = weak.lock();
+                if (!state->ready || !window_handle || !(*window_handle)->get_opengl_page_visible())
+                    break;
+
+                const auto &scene = (*window_handle)->global<ui::GlScene>();
+                const bool paused = scene.get_paused();
+                if (!paused)
+                    state->scene_time += std::min(elapsed.count(), 0.1) * scene.get_speed();
+
+                // Slint's logical, top-left based coordinates -> framebuffer pixels, y up.
+                const slint::Window &window = (*window_handle)->window();
+                const float scale = window.scale_factor();
+                const auto framebuffer = window.size();
+                SceneFrame frame;
+                frame.x = static_cast<int>(std::lround(scene.get_area_x() * scale));
+                frame.width = static_cast<int>(std::lround(scene.get_area_width() * scale));
+                frame.height = static_cast<int>(std::lround(scene.get_area_height() * scale));
+                frame.y = static_cast<int>(framebuffer.height)
+                    - static_cast<int>(std::lround(scene.get_area_y() * scale)) - frame.height;
+                frame.time = static_cast<float>(state->scene_time);
+                const slint::Color tint = scene.get_tint();
+                frame.red = static_cast<float>(tint.red()) / 255.0f;
+                frame.green = static_cast<float>(tint.green()) / 255.0f;
+                frame.blue = static_cast<float>(tint.blue()) / 255.0f;
+                frame.blobs = std::clamp(scene.get_blobs(), 1, 8);
+                state->scene.render(frame);
+
+                ++state->frames;
+                if (!paused) {
+                    // Keep animating: ask for another frame.
+                    window.request_redraw();
+                    if (state->frames % 30 == 0) {
+                        slint::invoke_from_event_loop([weak, frames = state->frames] {
+                            if (auto locked = weak.lock())
+                                (*locked)->global<ui::GlScene>().set_frames(frames);
+                        });
                     }
-                    report(weak, state->ready, std::move(status));
-                    break;
                 }
-                case slint::RenderingState::BeforeRendering: {
-                    const auto now = std::chrono::steady_clock::now();
-                    const std::chrono::duration<double> elapsed = now - state->last_frame;
-                    state->last_frame = now;
-
-                    auto window_handle = weak.lock();
-                    if (!state->ready || !window_handle || !(*window_handle)->get_opengl_page_visible())
-                        break;
-
-                    const auto &scene = (*window_handle)->global<ui::GlScene>();
-                    const bool paused = scene.get_paused();
-                    if (!paused)
-                        state->scene_time += std::min(elapsed.count(), 0.1) * scene.get_speed();
-
-                    // Slint's logical, top-left based coordinates -> framebuffer pixels, y up.
-                    const slint::Window &window = (*window_handle)->window();
-                    const float scale = window.scale_factor();
-                    const auto framebuffer = window.size();
-                    SceneFrame frame;
-                    frame.x = static_cast<int>(std::lround(scene.get_area_x() * scale));
-                    frame.width = static_cast<int>(std::lround(scene.get_area_width() * scale));
-                    frame.height = static_cast<int>(std::lround(scene.get_area_height() * scale));
-                    frame.y = static_cast<int>(framebuffer.height)
-                            - static_cast<int>(std::lround(scene.get_area_y() * scale)) - frame.height;
-                    frame.time = static_cast<float>(state->scene_time);
-                    const slint::Color tint = scene.get_tint();
-                    frame.red = static_cast<float>(tint.red()) / 255.0f;
-                    frame.green = static_cast<float>(tint.green()) / 255.0f;
-                    frame.blue = static_cast<float>(tint.blue()) / 255.0f;
-                    frame.blobs = std::clamp(scene.get_blobs(), 1, 8);
-                    state->scene.render(frame);
-
-                    ++state->frames;
-                    if (!paused) {
-                        // Keep animating: ask for another frame.
-                        window.request_redraw();
-                        if (state->frames % 30 == 0) {
-                            slint::invoke_from_event_loop([weak, frames = state->frames] {
-                                if (auto locked = weak.lock())
-                                    (*locked)->global<ui::GlScene>().set_frames(frames);
-                            });
-                        }
-                    }
-                    break;
-                }
-                case slint::RenderingState::AfterRendering:
-                    break;
-                case slint::RenderingState::RenderingTeardown:
-                    state->scene.teardown();
-                    state->ready = false;
-                    break;
-                }
-            });
+                break;
+            }
+            case slint::RenderingState::AfterRendering:
+                break;
+            case slint::RenderingState::RenderingTeardown:
+                state->scene.teardown();
+                state->ready = false;
+                break;
+            }
+        });
 
     if (error) {
         const auto &scene = app->global<ui::GlScene>();
         scene.set_supported(false);
         scene.set_status(*error == slint::SetRenderingNotifierError::Unsupported
-                                 ? "The active renderer has no rendering notifier (the software renderer, for "
-                                   "example). Start with --backend opengl."
-                                 : "A rendering notifier is already installed on this window.");
+                ? "The active renderer has no rendering notifier (the software renderer, for "
+                  "example). Start with --backend opengl."
+                : "A rendering notifier is already installed on this window.");
     }
 }
 

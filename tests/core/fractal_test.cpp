@@ -49,8 +49,8 @@ TEST_CASE("render_mandelbrot is symmetric about the real axis", "[fractal]")
     constexpr int width = 33;
     constexpr int height = 21;
     std::vector<Rgba> pixels(static_cast<std::size_t>(width * height));
-    render_mandelbrot(FractalView { .center_x = -0.5, .center_y = 0.0, .zoom = 1.0, .max_iterations = 60 }, width,
-                      height, pixels);
+    render_mandelbrot(
+        FractalView { .center_x = -0.5, .center_y = 0.0, .zoom = 1.0, .max_iterations = 60 }, width, height, pixels);
 
     // Row r lies (r - height / 2.0) pixels from the axis, row (height - r) the
     // same distance on the other side.

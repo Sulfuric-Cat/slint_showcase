@@ -1,0 +1,86 @@
+// Mouse cursors.
+// Uses: TouchArea.mouse-cursor.
+
+component CursorCell inherits Rectangle {
+    in property <string> name;
+    in property <MouseCursor> cursor;
+
+    min-width: 84px;
+    height: 26px;
+    border-radius: 4px;
+    background: area.has-hover ? #3b82f6.with-alpha(0.35) : #3b82f6.with-alpha(0.1);
+    Text {
+        text: root.name;
+        font-size: 11px;
+    }
+
+    area := TouchArea {
+        mouse-cursor: root.cursor;
+    }
+}
+
+export component MouseCursorsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    FlexboxLayout {
+        spacing: 6px;
+        CursorCell {
+            name: "default";
+        }
+
+        CursorCell {
+            name: "pointer";
+            cursor: pointer;
+        }
+
+        CursorCell {
+            name: "text";
+            cursor: text;
+        }
+
+        CursorCell {
+            name: "crosshair";
+            cursor: crosshair;
+        }
+
+        CursorCell {
+            name: "move";
+            cursor: move;
+        }
+
+        CursorCell {
+            name: "grab";
+            cursor: grab;
+        }
+
+        CursorCell {
+            name: "not-allowed";
+            cursor: not-allowed;
+        }
+
+        CursorCell {
+            name: "wait";
+            cursor: wait;
+        }
+
+        CursorCell {
+            name: "help";
+            cursor: help;
+        }
+
+        CursorCell {
+            name: "ew-resize";
+            cursor: ew-resize;
+        }
+
+        CursorCell {
+            name: "ns-resize";
+            cursor: ns-resize;
+        }
+
+        CursorCell {
+            name: "nwse-resize";
+            cursor: nwse-resize;
+        }
+    }
+}

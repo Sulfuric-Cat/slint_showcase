@@ -7,7 +7,8 @@
 namespace showcase::gl {
 
 /// Installs a rendering notifier on the application window that draws an
-/// animated OpenGL scene underneath the "OpenGL underlay" page.
+/// animated OpenGL scene underneath examples/opengl/underlay.slint, which it
+/// talks to through the GlScene global.
 ///
 /// The scene only shows when the window is rendered by one of Slint's OpenGL
 /// renderers with a desktop OpenGL 3.3 context (`--backend opengl`). In every

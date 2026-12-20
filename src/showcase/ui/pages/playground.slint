@@ -1,123 +1,13 @@
 // The interpreter: compile and run .slint source at run time.
 
-import { Button, TextEdit, LineEdit, ListView, HorizontalBox, VerticalBox } from "std-widgets.slint";
-import { FixedPage, Demo, Row, Chip, Theme } from "../common/kit.slint";
-
-// Implemented in src/showcase/controllers/playground_controller.cpp.
-export global Playground {
-    // False when Slint was built without SLINT_FEATURE_INTERPRETER.
-    in property <bool> available: true;
-    in property <bool> compiled;
-    in property <string> status: "Press “Compile and show”.";
-    in property <[string]> diagnostics;
-    in property <[string]> members;
-    in property <string> last-callback: "—";
-    callback compile(source: string);
-    callback close-preview();
-    // Calls ComponentInstance::set_property("greeting", …) on the running instance.
-    callback set-greeting(text: string);
-}
+import { FixedPage } from "../common/kit.slint";
+import { PlaygroundExample } from "@examples/playground/interpreter.slint";
 
 export component PlaygroundPage inherits FixedPage {
     title: "Run-time playground";
-    summary: "slint::interpreter::ComponentCompiler compiles the source below while the application runs; the result opens in its own window and is driven through the dynamic Value API.";
+    summary: "slint::interpreter::ComponentCompiler compiles the source below while the application runs. The result opens in its own window and is driven through the dynamic Value API. Example: examples/playground/interpreter.slint.";
 
-    in-out property <string> source: "import { Button, VerticalBox } from \"std-widgets.slint\";\n\nexport component Preview inherits Window {\n    in property <string> greeting: \"Hello from the interpreter\";\n    in-out property <int> counter;\n    callback pressed(count: int);\n\n    title: \"Interpreted window\";\n    preferred-width: 320px;\n    preferred-height: 180px;\n\n    VerticalBox {\n        Text {\n            text: root.greeting;\n            font-size: 18px;\n            horizontal-alignment: center;\n        }\n\n        Button {\n            text: \"Pressed \\{root.counter} times\";\n            clicked => {\n                root.counter += 1;\n                root.pressed(root.counter);\n            }\n        }\n    }\n}\n";
-
-    HorizontalLayout {
+    PlaygroundExample {
         vertical-stretch: 1;
-        spacing: Theme.gap;
-        Demo {
-            title: "Source";
-            feature: "ComponentCompiler::build_from_source()";
-            horizontal-stretch: 3;
-            vertical-stretch: 1;
-            TextEdit {
-                vertical-stretch: 1;
-                font-family: "JetBrains Mono";
-                font-size: 12px;
-                wrap: no-wrap;
-                text <=> root.source;
-                enabled: Playground.available;
-            }
-
-            HorizontalBox {
-                padding: 0px;
-                Button {
-                    text: "Compile and show";
-                    primary: true;
-                    enabled: Playground.available;
-                    clicked => {
-                        Playground.compile(root.source);
-                    }
-                }
-
-                Button {
-                    text: "Close preview";
-                    enabled: Playground.compiled;
-                    clicked => {
-                        Playground.close-preview();
-                    }
-                }
-
-                Text {
-                    horizontal-stretch: 1;
-                    text: Playground.status;
-                    vertical-alignment: center;
-                    overflow: elide;
-                }
-            }
-        }
-
-        VerticalLayout {
-            horizontal-stretch: 2;
-            spacing: Theme.gap;
-            Demo {
-                title: "Diagnostics";
-                feature: "ComponentCompiler::diagnostics()";
-                ListView {
-                    height: 110px;
-                    for line in Playground.diagnostics: Text {
-                        height: 20px;
-                        text: line;
-                        font-size: 11px;
-                        color: line.starts-with("error") ? Theme.bad : line.starts-with("warning") ? Theme.warm : Theme.muted;
-                        overflow: elide;
-                    }
-                }
-            }
-
-            Demo {
-                title: "Reflection";
-                feature: "ComponentDefinition::properties() / callbacks()";
-                vertical-stretch: 1;
-                ListView {
-                    min-height: 60px;
-                    for line in Playground.members: Text {
-                        height: 20px;
-                        text: line;
-                        font-family: "JetBrains Mono";
-                        font-size: 11px;
-                    }
-                }
-            }
-
-            Demo {
-                title: "Talking to the instance";
-                feature: "set_property(), set_callback(), Value";
-                LineEdit {
-                    placeholder-text: "new greeting, applied with set_property()";
-                    enabled: Playground.compiled;
-                    edited(text) => {
-                        Playground.set-greeting(text);
-                    }
-                }
-
-                Row {
-                    name: "last callback";
-                    value: Playground.last-callback;
-                }
-            }
-        }
     }
 }

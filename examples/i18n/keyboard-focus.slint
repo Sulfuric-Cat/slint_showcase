@@ -1,0 +1,53 @@
+// Keyboard focus: Tab and Shift+Tab move between focusable elements,
+// focus() and clear-focus() move it from code, and forward-focus passes it on
+// from a component to an element inside it.
+
+import { Button, HorizontalBox, LineEdit } from "std-widgets.slint";
+
+// A focusable box: focusing the component focuses its FocusScope.
+component FocusBox inherits Rectangle {
+    forward-focus: scope;
+
+    width: 120px;
+    height: 32px;
+    border-radius: 4px;
+    border-width: scope.has-focus ? 2px : 1px;
+    border-color: scope.has-focus ? #3b82f6 : #808080;
+
+    scope := FocusScope { }
+
+    Text {
+        text: scope.has-focus ? "focused" : "not focused";
+    }
+}
+
+export component KeyboardFocusExample inherits HorizontalBox {
+    alignment: start;
+    padding: 0px;
+
+    box := FocusBox { }
+
+    Button {
+        text: "box.focus()";
+        clicked => {
+            box.focus();
+        }
+    }
+
+    first := LineEdit {
+        placeholder-text: "Tab moves on";
+        width: 150px;
+    }
+
+    LineEdit {
+        placeholder-text: "Shift+Tab moves back";
+        width: 170px;
+    }
+
+    Button {
+        text: "first.clear-focus()";
+        clicked => {
+            first.clear-focus();
+        }
+    }
+}

@@ -1,0 +1,70 @@
+// Transforms.
+// Uses: transform-rotation, transform-scale(-x/-y), transform-origin.
+
+import { Palette, Slider, Switch } from "std-widgets.slint";
+
+export component TransformsExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        rotation := Slider {
+            minimum: -180;
+            maximum: 180;
+            value: 20;
+        }
+
+        scale := Slider {
+            minimum: 0.4;
+            maximum: 1.6;
+            value: 1;
+        }
+
+        corner-origin := Switch {
+            text: "origin at top-left";
+        }
+    }
+
+    HorizontalLayout {
+        padding: 30px;
+        spacing: 70px;
+        alignment: start;
+        Rectangle {
+            width: 90px;
+            height: 60px;
+            border-width: 1px;
+            border-color: Palette.border;
+            Rectangle {
+                background: #3b82f6;
+                border-radius: 6px;
+                transform-rotation: rotation.value * 1deg;
+                transform-scale: scale.value;
+                transform-origin: corner-origin.checked ? { x: 0px, y: 0px } : { x: self.width / 2, y: self.height / 2 };
+                Text {
+                    text: "rotate + scale";
+                    color: white;
+                    font-size: 11px;
+                }
+            }
+        }
+
+        Rectangle {
+            width: 90px;
+            height: 60px;
+            border-width: 1px;
+            border-color: Palette.border;
+            Rectangle {
+                background: #8b5cf6;
+                border-radius: 6px;
+                // Independent factors per axis; a negative factor mirrors.
+                transform-scale-x: -scale.value;
+                transform-scale-y: 1;
+                Text {
+                    text: "mirrored";
+                    color: white;
+                    font-size: 11px;
+                }
+            }
+        }
+    }
+}

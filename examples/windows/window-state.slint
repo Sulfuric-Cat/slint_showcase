@@ -1,0 +1,80 @@
+// Window state from Slint and from C++.
+// The WindowState global's properties are bound to the main window's own:
+//     always-on-top <=> WindowState.always-on-top;  (and so on)
+// see src/showcase/ui/app.slint. WindowInfo is implemented in C++ with the
+// slint::Window API (size, position, scale factor, set_size()):
+// src/showcase/controllers/windows_controller.cpp.
+
+import { Button, HorizontalBox, LineEdit, Switch } from "std-widgets.slint";
+
+export global WindowState {
+    in-out property <bool> always-on-top;
+    in-out property <bool> full-screen;
+    in-out property <bool> maximized;
+    in-out property <bool> minimized;
+    in-out property <string> title-suffix;
+}
+
+export global WindowInfo {
+    callback refresh();
+    callback resize-to(width: int, height: int);
+    in property <string> info: "press Refresh";
+}
+
+export component WindowStateExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Switch {
+            text: "always-on-top";
+            checked <=> WindowState.always-on-top;
+        }
+
+        Switch {
+            text: "full-screen";
+            checked <=> WindowState.full-screen;
+        }
+
+        Switch {
+            text: "maximized";
+            checked <=> WindowState.maximized;
+        }
+
+        Button {
+            text: "Minimize";
+            clicked => {
+                WindowState.minimized = true;
+            }
+        }
+
+        LineEdit {
+            placeholder-text: "title suffix";
+            text <=> WindowState.title-suffix;
+        }
+    }
+
+    HorizontalBox {
+        alignment: start;
+        padding: 0px;
+        Button {
+            text: "Refresh";
+            clicked => {
+                WindowInfo.refresh();
+            }
+        }
+
+        Button {
+            text: "set_size(1100x760)";
+            clicked => {
+                WindowInfo.resize-to(1100, 760);
+            }
+        }
+
+        Text {
+            text: WindowInfo.info;
+            vertical-alignment: center;
+        }
+    }
+}

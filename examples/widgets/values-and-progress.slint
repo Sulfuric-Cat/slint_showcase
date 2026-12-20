@@ -1,0 +1,59 @@
+// Values and progress.
+// Uses: Slider (both orientations), SpinBox, ProgressIndicator, Spinner.
+
+import { HorizontalBox, ProgressIndicator, Slider, SpinBox, Spinner, VerticalBox } from "std-widgets.slint";
+
+export component ValuesAndProgressExample inherits VerticalLayout {
+    spacing: 8px;
+
+    HorizontalBox {
+        padding: 0px;
+        VerticalBox {
+            padding: 0px;
+            value := Slider {
+                minimum: 0;
+                maximum: 100;
+                step: 5;
+                value: 40;
+            }
+
+            SpinBox {
+                minimum: 0;
+                maximum: 100;
+                step-size: 5;
+                value: Math.round(value.value);
+                edited(v) => {
+                    value.value = v;
+                }
+            }
+
+            ProgressIndicator {
+                progress: value.value / 100;
+            }
+
+            ProgressIndicator {
+                indeterminate: true;
+            }
+        }
+
+        Slider {
+            orientation: vertical;
+            height: 110px;
+            minimum: 0;
+            maximum: 100;
+            value <=> value.value;
+        }
+
+        Spinner {
+            width: 48px;
+            height: 48px;
+            progress: value.value / 100;
+        }
+
+        Spinner {
+            width: 48px;
+            height: 48px;
+            indeterminate: true;
+        }
+    }
+}
